@@ -1,0 +1,14 @@
+myapp:
+  file:
+    default-path: /data/files/default/
+    avatar: /data/files/avatar/
+  rd1:
+    server: redis:6379
+    db: 1
+    password:
+
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/cyrene_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
+    username: tester
+    password: tester

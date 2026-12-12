@@ -45,6 +45,10 @@ public final class AutoDdlExecutor {
         }
         int total = 0;
         try (Connection connection = dataSource.getConnection()) {
+            // 避免客户端字符集非 utf8mb4 时，中文种子被双重编码写入
+            try (Statement names = connection.createStatement()) {
+                names.execute("SET NAMES utf8mb4");
+            }
             for (String location : locations) {
                 List<String> statements = SqlScriptParser.split(readScript(location));
                 if (statements.isEmpty()) {

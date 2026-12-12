@@ -1,6 +1,6 @@
 # Multi-stage build for CyreneAdmin backend and frontend
 # Stage 1: Build backend JAR
-FROM maven:3.9.12-eclipse-temurin-17 AS backend-builder
+FROM maven:3.10.2-eclipse-temurin-17 AS backend-builder
 
 WORKDIR /app
 
@@ -17,81 +17,88 @@ COPY cyrene-service-system/ ./cyrene-service-system/
 COPY cyrene-starter-solon/ ./cyrene-starter-solon/
 COPY cyrene-starter-springboot/ ./cyrene-starter-springboot/
 
-# Build the project (select solon starter as default)
-RUN mvn clean package -pl cyrene-starter-solon -am -DskipTests
+# Build the project (Spring Boot starter)
+RUN mvn clean package -pl cyrene-starter-springboot -am -DskipTests
 
-# Stage 2: Build frontend
-FROM node:current-alpine AS frontend-builder
+# Stage 2: Build frontend (non-root node user)
+# node alpine 镜像可能不含 corepack，改用 npm 安装与 packageManager 对齐的 pnpm
+FROM node:26.15.0-alpine AS frontend-builder
 
-WORKDIR /app
+RUN npm install -g pnpm@10.30.3
 
-# Copy frontend files
-COPY cyrene-ui/package*.json ./cyrene-ui/
-COPY cyrene-ui/vite.config.ts ./cyrene-ui/
-COPY cyrene-ui/tsconfig*.json ./cyrene-ui/
-COPY cyrene-ui/babel.config.js ./cyrene-ui/
+# WORKDIR 由 root 创建时属主为 root，需先 chown，否则 USER node 下 pnpm 无法写临时文件
+RUN mkdir -p /home/node/app && chown -R node:node /home/node/app
+WORKDIR /home/node/app
 
-# Change to frontend directory and install dependencies
-WORKDIR /app/cyrene-ui
-RUN npm install -g pnpm && \
-    pnpm config set store-dir ~/.pnpm-store && \
-    pnpm install --frozen-lockfile=false
+COPY --chown=node:node cyrene-ui/package.json cyrene-ui/pnpm-lock.yaml ./
+COPY --chown=node:node cyrene-ui/vite.config.ts cyrene-ui/babel.config.js ./
+COPY --chown=node:node cyrene-ui/tsconfig.json cyrene-ui/tsconfig.app.json cyrene-ui/tsconfig.node.json ./
 
-# Copy remaining frontend source
-COPY cyrene-ui/src ./src/
-COPY cyrene-ui/index.html ./
-COPY cyrene-ui/src/shims-vue.d.ts ./src/
+USER node
 
-# Build frontend
-RUN pnpm run build || (echo "Build failed, showing logs:" && ls -la /root/.npm/_logs/ 2>/dev/null && exit 1)
+RUN pnpm install --frozen-lockfile
 
-# Stage 3: Create runtime image with Alpine, Nginx and JDK 17
-FROM alpine:latest
+COPY --chown=node:node cyrene-ui/src ./src/
+COPY --chown=node:node cyrene-ui/index.html ./
+
+RUN pnpm run build
+
+# Stage 3: Runtime (non-root)
+# 使用 Ubuntu/temurin，避免 Alpine APK 国内镜像全面 temporary error
+FROM eclipse-temurin:17-jre-jammy
 
 LABEL maintainer="CyreneAdmin" \
       description="CyreneAdmin Backend and Frontend Application" \
       version="1.0.0"
 
-# Configure APK repositories to use Aliyun mirror for better reliability
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      nginx \
+      curl \
+      fontconfig \
+      fonts-dejavu-core \
+      procps; \
+    rm -rf /var/lib/apt/lists/*; \
+    groupadd -g 1000 cyrene; \
+    useradd -u 1000 -g cyrene -d /app -M -s /usr/sbin/nologin cyrene; \
+    mkdir -p \
+      /app \
+      /var/www/html \
+      /var/cache/nginx \
+      /var/lib/nginx/body \
+      /var/log/nginx \
+      /run/nginx \
+      /data/files/default \
+      /data/files/avatar; \
+    sed -i 's/^user /#user /' /etc/nginx/nginx.conf; \
+    sed -i 's|pid /run/nginx.pid;|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf; \
+    printf '\ndaemon off;\n' >> /etc/nginx/nginx.conf; \
+    rm -f /etc/nginx/sites-enabled/default; \
+    chown -R cyrene:cyrene \
+      /app \
+      /var/www/html \
+      /var/cache/nginx \
+      /var/lib/nginx \
+      /var/log/nginx \
+      /run/nginx \
+      /data
 
-# Update package index
-RUN apk update
-
-# Install packages in separate steps for better reliability
-RUN apk add --no-cache nginx
-RUN apk add --no-cache openjdk17-jre
-RUN apk add --no-cache curl
-RUN apk add --no-cache fontconfig ttf-dejavu
-
-# Create app directory
 WORKDIR /app
 
-# Copy built JAR from backend builder
-COPY --from=backend-builder /app/cyrene-starter-solon/target/launcher.jar app.jar
+COPY --from=backend-builder --chown=cyrene:cyrene /app/cyrene-starter-springboot/target/launcher.jar /app/app.jar
+COPY --from=frontend-builder --chown=cyrene:cyrene /home/node/app/dist/ /var/www/html/
+COPY --chown=cyrene:cyrene nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=cyrene:cyrene start.sh /app/start.sh
+# Windows checkout 可能带 CRLF，去掉 ^M 避免 bad interpreter
+RUN sed -i 's/\r$//' /app/start.sh /etc/nginx/conf.d/default.conf \
+ && chmod +x /app/start.sh
 
-# Copy built frontend from frontend builder
-COPY --from=frontend-builder /app/cyrene-ui/dist/ /var/www/html/
+USER cyrene
 
-# Create necessary directories and set permissions
-RUN mkdir -p /var/log/supervisor /var/run/nginx && \
-    chmod 755 /var/log/supervisor && \
-    chown -R nginx:nginx /var/www/html
+EXPOSE 8080 9000
 
-# Copy configuration files
-COPY nginx.conf /etc/nginx/http.d/default.conf
-COPY start.sh /start.sh
-RUN chmod +x /start.sh
-
-# Configure Nginx
-RUN echo "daemon off;" >> /etc/nginx/nginx.conf
-
-# Expose ports
-EXPOSE 80 9000
-
-# Set health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-  CMD curl -f http://localhost:80/ || exit 1
+  CMD curl -f http://localhost:8080/ || exit 1
 
-# Run start script to manage both processes
-CMD ["/start.sh"]
+CMD ["/app/start.sh"]

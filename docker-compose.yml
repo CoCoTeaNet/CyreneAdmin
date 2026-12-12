@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   cyrene-admin:
     build:
@@ -8,7 +6,7 @@ services:
     image: cocotea/cyrene-admin:latest
     container_name: cyrene-admin
     ports:
-      - "8080:80"    # Frontend
+      - "8080:8080"  # Frontend (Nginx, non-root)
       - "9000:9000"  # Backend API
     depends_on:
       - mysql
@@ -19,7 +17,7 @@ services:
       - cyrene-network
 
   mysql:
-    image: mysql:8.0.45
+    image: mysql:8.4.13
     container_name: cyrene-mysql
     ports:
       - "3306:3306"
@@ -29,20 +27,20 @@ services:
       MYSQL_USER: tester
       MYSQL_PASSWORD: tester
     volumes:
-      - D:/AppData/docker/mysql_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/conf.d:/etc/mysql/conf.d:ro
       - ./cyrene-service-system/src/main/resources/db/ddl.sql:/docker-entrypoint-initdb.d/01_ddl.sql
       - ./cyrene-service-system/src/main/resources/db/init-data.sql:/docker-entrypoint-initdb.d/02_init-data.sql
       - ./cyrene-service-system/src/main/resources/db/init-menu-zh.sql:/docker-entrypoint-initdb.d/03_init-menu.sql
     networks:
       - cyrene-network
     command: >
-      --default-authentication-plugin=mysql_native_password
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_unicode_ci
-      --init-connect='SET NAMES utf8mb4'
+      --character-set-client-handshake=FALSE
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     container_name: cyrene-redis
     ports:
       - "6379:6379"

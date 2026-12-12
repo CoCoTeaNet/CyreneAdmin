@@ -67,7 +67,7 @@ spring:
     name: dataSource
     type: com.zaxxer.hikari.HikariDataSource
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://192.168.31.143:3306/cyrene_admin?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
+    url: jdbc:mysql://192.168.31.143:3306/cyrene_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
     username: tester
     password: tester
   # sqltoy框架相关配置

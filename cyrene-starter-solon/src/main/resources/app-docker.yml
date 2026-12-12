@@ -46,7 +46,7 @@ myapp:
   # MySQL
   db1:
     schema: cyrene_admin
-    jdbcUrl: jdbc:mysql://mysql:3306/cyrene_admin?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
+    jdbcUrl: jdbc:mysql://mysql:3306/cyrene_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
     driverClassName: com.mysql.cj.jdbc.Driver
     username: tester
     password: tester

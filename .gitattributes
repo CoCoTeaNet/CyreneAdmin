@@ -1,0 +1,4 @@
+*.sh text eol=lf
+start.sh text eol=lf
+nginx.conf text eol=lf
+Dockerfile text eol=lf
