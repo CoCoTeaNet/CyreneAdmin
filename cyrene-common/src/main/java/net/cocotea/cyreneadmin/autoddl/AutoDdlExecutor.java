@@ -1,7 +1,6 @@
 package net.cocotea.cyreneadmin.autoddl;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.sql.DataSource;
 import java.io.IOException;
@@ -22,9 +21,8 @@ import java.util.Locale;
  *
  * @author CoCoTea
  */
+@Slf4j
 public final class AutoDdlExecutor {
-
-    private static final Logger logger = LoggerFactory.getLogger(AutoDdlExecutor.class);
 
     private static final String CLASSPATH_PREFIX = "classpath:";
     private static final String FILE_PREFIX = "file:";
@@ -40,7 +38,7 @@ public final class AutoDdlExecutor {
      */
     public static void execute(DataSource dataSource, List<String> locations) {
         if (locations == null || locations.isEmpty()) {
-            logger.warn("auto-ddl 未配置脚本，跳过执行");
+            log.warn("auto-ddl 未配置脚本，跳过执行");
             return;
         }
         int total = 0;
@@ -52,24 +50,24 @@ public final class AutoDdlExecutor {
             for (String location : locations) {
                 List<String> statements = SqlScriptParser.split(readScript(location));
                 if (statements.isEmpty()) {
-                    logger.warn("auto-ddl 脚本内容为空: {}", location);
+                    log.warn("auto-ddl 脚本内容为空: {}", location);
                     continue;
                 }
                 for (String sql : statements) {
                     // 库由数据源决定，脚本里的 CREATE DATABASE / USE 仅用于命令行初始化
                     if (isSchemaStatement(sql)) {
-                        logger.debug("auto-ddl 跳过库切换语句: {}", sql);
+                        log.debug("auto-ddl 跳过库切换语句: {}", sql);
                         continue;
                     }
                     executeStatement(connection, sql, location);
                     total++;
                 }
-                logger.info("auto-ddl 执行完成: {}，语句数: {}", location, statements.size());
+                log.info("auto-ddl 执行完成: {}，语句数: {}", location, statements.size());
             }
         } catch (SQLException e) {
             throw new IllegalStateException("auto-ddl 获取数据库连接失败: " + e.getMessage(), e);
         }
-        logger.info("auto-ddl 全部执行完成，脚本数: {}，语句数: {}", locations.size(), total);
+        log.info("auto-ddl 全部执行完成，脚本数: {}，语句数: {}", locations.size(), total);
     }
 
     private static void executeStatement(Connection connection, String sql, String location) {
