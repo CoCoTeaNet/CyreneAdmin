@@ -101,7 +101,7 @@ DetailService<..., D> extends BaseService
 
 | 属性 | 含义 | 默认 |
 | --- | --- | --- |
-| `logType` | `1` 登录 / `2` 操作 | `2` |
+| `logType` | `LogTypeEnum`：`LOGIN` / `OPERATION` | `OPERATION` |
 | `desc` | 描述 | 空 |
 
 ### 6. 异常约定

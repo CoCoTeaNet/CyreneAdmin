@@ -6,15 +6,21 @@ import lombok.Getter;
 /**
  * 操作类型枚举值（显示标签见字典 log_type）
  *
- * @author CoCoTea
+ * @author 李小平
  * @version v1.0.0
  */
 @Getter
 @AllArgsConstructor
 public enum LogTypeEnum {
-
-    LOGIN(1),
-    OPERATION(2);
+    /**
+     * 登录
+     */
+    LOGIN(1, "登录"),
+    /**
+     * 操作
+     */
+    OPERATION(2, "操作");
 
     final Integer code;
+    final String name;
 }

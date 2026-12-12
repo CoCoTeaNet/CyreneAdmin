@@ -124,7 +124,7 @@ public class AppFilter implements Filter {
             log.debug("saveSystemLog >>>>> LogPersistence is null");
             return;
         }
-        if (logPersistence.logType() != LogTypeEnum.OPERATION.getCode()) {
+        if (logPersistence.logType() != LogTypeEnum.OPERATION) {
             log.warn("saveSystemLog >>>>> is not LogTypeEnum.OPERATION");
             return;
         }
@@ -137,7 +137,7 @@ public class AppFilter implements Filter {
                 .setIpAddress(ctx.realIp())
                 .setRequestWay(ctx.method())
                 .setApiPath(ctx.path())
-                .setLogType(logPersistence.logType())
+                .setLogType(logPersistence.logType().getCode())
                 .setOperator(loginId)
                 .setLogStatus(logStatus);
         ThreadUtil.execAsync(() -> sysLogService.add(sysLogAddDTO));

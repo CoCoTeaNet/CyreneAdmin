@@ -103,7 +103,7 @@ public class WebApiInterceptor implements HandlerInterceptor {
             logger.debug("saveSystemLog >>>>> LogPersistence is null");
             return;
         }
-        if (logPersistence.logType() != LogTypeEnum.OPERATION.getCode()) {
+        if (logPersistence.logType() != LogTypeEnum.OPERATION) {
             logger.warn("saveSystemLog >>>>> is not LogTypeEnum.OPERATION");
             return;
         }
@@ -116,7 +116,7 @@ public class WebApiInterceptor implements HandlerInterceptor {
                 .setIpAddress(IpUtils.getIp(request))
                 .setRequestWay(request.getMethod())
                 .setApiPath(request.getRequestURI())
-                .setLogType(logPersistence.logType())
+                .setLogType(logPersistence.logType().getCode())
                 .setOperator(loginId)
                 .setLogStatus(LogStatusEnum.SUCCESS.getCode());
         ThreadUtil.execAsync(() -> sysLogService.add(sysLogAddDTO));
