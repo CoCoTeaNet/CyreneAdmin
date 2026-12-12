@@ -6,6 +6,7 @@ import cn.hutool.core.util.ReUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import net.cocotea.cyreneadmin.model.dto.SysLogAddDTO;
 import net.cocotea.cyreneadmin.properties.AppSystemProp;
 import net.cocotea.cyreneadmin.service.SysLogService;
@@ -17,17 +18,15 @@ import net.cocotea.cyreneadmin.model.BusinessException;
 import net.cocotea.cyreneadmin.service.RedisService;
 import net.cocotea.cyreneadmin.util.IpUtils;
 import net.cocotea.cyreneadmin.util.LoginUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.math.BigInteger;
 
+@Slf4j
 @Component
 public class WebApiInterceptor implements HandlerInterceptor {
-    private static final Logger logger = LoggerFactory.getLogger(WebApiInterceptor.class);
 
     /**
      * 异常处理器已写入错误日志的标记，请求属性名
@@ -49,7 +48,7 @@ public class WebApiInterceptor implements HandlerInterceptor {
         // 是否静态路径
         boolean staticApi = isStaticApi(requestURL);
         // 打印请求内容
-        logger.info(
+        log.info(
                 "preHandle >>> 请求IP：{}，请求地址：{}，请求方式，{}，请求方法：{}，是否静态地址：{}",
                 request.getRemoteAddr(),
                 requestURL,
@@ -91,25 +90,25 @@ public class WebApiInterceptor implements HandlerInterceptor {
      */
     private void saveSystemLog(HttpServletRequest request, Object handler) throws BusinessException {
         if (!appSystemProp.getSaveLog()) {
-            logger.warn("saveSystemLog >>>>> saveLog is not enable, sra-admin.save-log: false");
+            log.warn("saveSystemLog >>>>> saveLog is not enable, sra-admin.save-log: false");
             return;
         }
         if (!(handler instanceof HandlerMethod method)) {
-            logger.warn("saveSystemLog >>>>> is not HandlerMethod");
+            log.warn("saveSystemLog >>>>> is not HandlerMethod");
             return;
         }
         LogPersistence logPersistence = method.getMethodAnnotation(LogPersistence.class);
         if (logPersistence == null) {
-            logger.debug("saveSystemLog >>>>> LogPersistence is null");
+            log.debug("saveSystemLog >>>>> LogPersistence is null");
             return;
         }
         if (logPersistence.logType() != LogTypeEnum.OPERATION) {
-            logger.warn("saveSystemLog >>>>> is not LogTypeEnum.OPERATION");
+            log.warn("saveSystemLog >>>>> is not LogTypeEnum.OPERATION");
             return;
         }
         BigInteger loginId = LoginUtils.loginId();
         if (loginId == null) {
-            logger.warn("saveSystemLog >>>>> is not login");
+            log.warn("saveSystemLog >>>>> is not login");
             return;
         }
         SysLogAddDTO sysLogAddDTO = new SysLogAddDTO()

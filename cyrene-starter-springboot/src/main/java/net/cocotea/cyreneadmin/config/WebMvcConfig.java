@@ -11,11 +11,10 @@ import com.alibaba.fastjson2.JSONWriter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.alibaba.fastjson2.support.spring6.http.converter.FastJsonHttpMessageConverter;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import net.cocotea.cyreneadmin.handler.WebApiInterceptor;
 import net.cocotea.cyreneadmin.properties.AppSystemProp;
 import org.noear.redisx.RedisClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,9 +31,9 @@ import java.util.List;
  * @author CoCoTea
  * @version 2.0.0
  */
+@Slf4j
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
-    private static final Logger logger = LoggerFactory.getLogger(WebMvcConfig.class);
 
     @Resource
     private AppSystemProp appSystemProp;
@@ -113,9 +112,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
         if (excludes.isEmpty()) {
             return Collections.emptyList();
         }
-        logger.info("~~~~~~~~~~~ 放行路由 ~~~~~~~~~~~");
-        excludes.forEach(logger::info);
-        logger.info("~~~~~~~~~~~");
+        log.info("~~~~~~~~~~~ 放行路由 ~~~~~~~~~~~");
+        excludes.forEach(log::info);
+        log.info("~~~~~~~~~~~");
         return excludes;
     }
 
