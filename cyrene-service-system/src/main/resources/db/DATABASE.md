@@ -1,6 +1,7 @@
 # cyrene_admin 数据库文档
 
 > 源文件：[`ddl.sql`](./ddl.sql)  
+> 模块自述：[../../../../README.md](../../../../README.md) · 仓库总览：[../../../../../readme.md](../../../../../readme.md)  
 > 字符集：`utf8mb4` / `utf8mb4_unicode_ci`  
 > 说明：DDL **未声明物理外键**；下图与文中关系均为业务逻辑关联（应用层维护）。
 

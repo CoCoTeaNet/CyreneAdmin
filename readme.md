@@ -24,6 +24,7 @@
   <a href="#环境要求">环境要求</a> •
   <a href="#快速开始">快速开始</a> •
   <a href="#项目结构">项目结构</a> •
+  <a href="#文档">文档</a> •
   <a href="#许可证">许可证</a>
 </p>
 
@@ -165,10 +166,11 @@ pnpm run dev
 
 ```
 CyreneAdmin/
-├── cyrene-common/                 # 公共模块
-├── cyrene-service-system/         # 系统服务模块
+├── cyrene-common/                 # 公共模块（自述：cyrene-common/README.md）
+├── cyrene-service-system/         # 系统服务模块（自述：cyrene-service-system/README.md）
 │   └── src/main/resources/
 │       ├── db/                    # 建表与初始化数据（auto-ddl / docker init）
+│       │   └── DATABASE.md        # 库表 E-R 图与数据库文档
 │       └── sqltoy/                # SQLToy SQL 文件
 ├── cyrene-starter-solon/          # Solon 启动模块
 ├── cyrene-starter-springboot/     # Spring Boot 启动模块
@@ -179,6 +181,13 @@ CyreneAdmin/
 ├── nginx.conf                     # 前端静态资源与 API 反代
 └── start.sh                       # 容器内启动 Nginx + Java
 ```
+
+## 文档
+
+- 系统模块自述：[cyrene-service-system/README.md](cyrene-service-system/README.md)
+- 库表 E-R 与数据库文档：[cyrene-service-system/src/main/resources/db/DATABASE.md](cyrene-service-system/src/main/resources/db/DATABASE.md)
+- 公共模块自述：[cyrene-common/README.md](cyrene-common/README.md)
+- 接口文档：[doc-api/](doc-api/)
 
 ## 许可证
 

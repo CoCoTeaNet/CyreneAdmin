@@ -1,8 +1,6 @@
 # cyrene-service-system
 
-CyreneAdmin 的**系统业务模块**：用户 / 角色 / 菜单权限 / 字典 / 操作日志 / 仪表盘等后台核心能力。  
-依赖 `cyrene-common`，被 `cyrene-starter-springboot` 与 `cyrene-starter-solon` 共同引用。  
-本模块**不包含** Web 层（Controller、拦截器、框架配置），只提供 PO / DTO / VO、Service 实现、SQLToy 脚本与库表种子。
+CyreneAdmin 的**系统业务模块**：用户 / 角色 / 菜单权限 / 字典 / 操作日志 / 仪表盘等后台核心能力。  依赖 `cyrene-common`，被 `cyrene-starter-springboot` 与 `cyrene-starter-solon` 共同引用。  本模块**不包含** Web 层（Controller、拦截器、框架配置），只提供 PO / DTO / VO、Service 实现、SQLToy 脚本与库表种子。
 
 ## 职责边界
 
@@ -36,6 +34,7 @@ cyrene-service-system/
     │       └── SecurityUtils    # SM3+盐密码摘要
     └── resources/
         ├── db/                  # 建表与种子（供 AutoDdl / Docker init）
+        │   └── DATABASE.md      # 库表 E-R 图与数据库文档
         └── sqltoy/system/       # 复杂查询 SQL XML
 ```
 
@@ -104,6 +103,7 @@ CRUD 类服务均实现 `cyrene-common` 的 `BaseService` / `DetailService` 契�
 
 | 文件 | 说明 |
 | --- | --- |
+| [`DATABASE.md`](src/main/resources/db/DATABASE.md) | **库表 E-R 图与字段文档**（逻辑关联说明） |
 | `ddl.sql` | 建库建表（utf8mb4）及存量列幂等迁移 |
 | `init-data.sql` | 基础种子（用户、角色等） |
 | `init-data-test.sql` | 测试环境额外数据 |
@@ -111,7 +111,7 @@ CRUD 类服务均实现 `cyrene-common` 的 `BaseService` / `DetailService` 契�
 
 `resources/sqltoy/system/`：`sys_user` 以外的复杂查询（如 `sys_menu` / `sys_role` / `sys_log`）。
 
-主要表：`sys_user`、`sys_role`、`sys_menu`、`sys_user_role`、`sys_role_menu`、`sys_dictionary`、`sys_log`。
+主要表：`sys_user`、`sys_role`、`sys_menu`、`sys_user_role`、`sys_role_menu`、`sys_dictionary`、`sys_log`。详见表结构与关系见 [`DATABASE.md`](src/main/resources/db/DATABASE.md)。
 
 ## 主要依赖
 
@@ -150,6 +150,7 @@ HTTP 接口由各 starter 的 Controller 暴露；契约说明见仓库 `doc-api
 
 ## 相关文档
 
+- 库表 E-R 与数据库文档：[src/main/resources/db/DATABASE.md](src/main/resources/db/DATABASE.md)
 - 公共模块：[../cyrene-common/README.md](../cyrene-common/README.md)
 - 仓库总览：[../readme.md](../readme.md)
 - 接口文档：[../doc-api/](../doc-api/)

@@ -125,11 +125,19 @@ CyreneAdmin/
 │   ├── service/                # System service interfaces and implementations
 │   └── resources/
 │       ├── db/                 # DDL and seed data scripts (auto-ddl)
+│       │   └── DATABASE.md     # ER diagram & database docs
 │       └── sqltoy/             # SQL files
 ├── cyrene-starter-solon/       # Solon starter module
 ├── cyrene-starter-springboot/  # Spring Boot starter module
 └── cyrene-ui/                  # Front-end UI module
 ```
+
+## Documentation
+
+- System module README: [cyrene-service-system/README.md](cyrene-service-system/README.md)
+- ER diagram & database docs: [cyrene-service-system/src/main/resources/db/DATABASE.md](cyrene-service-system/src/main/resources/db/DATABASE.md)
+- Common module README: [cyrene-common/README.md](cyrene-common/README.md)
+- API docs: [doc-api/](doc-api/)
 
 ## License
 
