@@ -9,8 +9,10 @@ services:
       - "8080:8080"  # Frontend (Nginx, non-root)
       - "9000:9000"  # Backend API
     depends_on:
-      - mysql
-      - redis
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       - SPRING_PROFILES_ACTIVE=docker
     networks:
@@ -34,10 +36,16 @@ services:
       - ./cyrene-service-system/src/main/resources/db/init-menu-zh.sql:/docker-entrypoint-initdb.d/03_init-menu.sql
     networks:
       - cyrene-network
+    # MySQL 8.3+ 已移除 character-set-client-handshake，仅保留服务端字符集
     command: >
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_unicode_ci
-      --character-set-client-handshake=FALSE
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
   redis:
     image: redis:7.4.12-alpine

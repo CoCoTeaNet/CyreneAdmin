@@ -8,14 +8,15 @@ import org.sagacity.sqltoy.model.Page;
 import java.util.List;
 
 /**
+ * 分页返回数据模型
+ * 
  * @author CoCoTea
  * @version 2.0.0
  */
 @Data
 @Accessors(chain = true)
 public class ApiPage<T> {
-    private ApiPage() {
-    }
+    private ApiPage() {}
 
     /**
      * 页码
@@ -37,6 +38,11 @@ public class ApiPage<T> {
      */
     private Long total;
 
+    /**
+     * 构造函数
+     * @param sourcePage 源分页对象
+     * @param elementType 元素类型
+     */
     private ApiPage(Page<T> sourcePage, Class<T> elementType) {
         this.pageNo = sourcePage.getPageNo();
         this.pageSize = (long) sourcePage.getPageSize();
@@ -44,6 +50,11 @@ public class ApiPage<T> {
         this.records = BeanUtil.copyToList(sourcePage.getRows(), elementType);
     }
 
+    /**
+     * 构造函数
+     * @param sourcePage 源分页对象
+     * @param rows 列表数据
+     */
     private ApiPage(Page<T> sourcePage, List<T> rows) {
         this.pageNo = sourcePage.getPageNo();
         this.pageSize = (long) sourcePage.getPageSize();
@@ -51,6 +62,10 @@ public class ApiPage<T> {
         this.records = rows;
     }
 
+    /**
+     * 构造函数
+     * @param sourcePage 源分页对象
+     */
     private ApiPage(Page<T> sourcePage) {
         this.pageNo = sourcePage.getPageNo();
         this.pageSize = (long) sourcePage.getPageSize();
@@ -58,6 +73,11 @@ public class ApiPage<T> {
         this.records = sourcePage.getRows();
     }
 
+    /**
+     * 构造函数
+     * @param sourcePage 源分页对象
+     * @param rows 列表数据
+     */
     public static <T> ApiPage<T> rest(Object sourcePage, List<T> rows) {
         @SuppressWarnings("unchecked")
         Page<T> page = (Page<T>) sourcePage;

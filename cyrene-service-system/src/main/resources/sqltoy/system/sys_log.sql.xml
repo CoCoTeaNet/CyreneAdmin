@@ -4,6 +4,7 @@
         xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
 
     <sql id="sys_log_JOIN_findList">
+        <remarks></remarks>
         <value>
             <![CDATA[
                 select

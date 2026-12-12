@@ -45,8 +45,8 @@ public class SysLogServiceImpl implements SysLogService {
         if (idList == null || idList.isEmpty()) {
             return false;
         }
-        idList.forEach(this::delete);
-        return true;
+
+        return lightDao.deleteByIds(SysLog.class, idList) > 0;
     }
 
     @Override
