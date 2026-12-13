@@ -192,8 +192,8 @@ CyreneAdmin/
 │       ├── db/                    # 建表与初始化数据（auto-ddl / docker init）
 │       │   └── DATABASE.md        # 库表 E-R 图与数据库文档
 │       └── sqltoy/                # SQLToy SQL 文件
-├── cyrene-starter-solon/          # Solon 启动模块
-├── cyrene-starter-springboot/     # Spring Boot 启动模块
+├── cyrene-starter-solon/          # Solon 启动模块（自述：cyrene-starter-solon/README.md）
+├── cyrene-starter-springboot/     # Spring Boot 启动模块（自述：cyrene-starter-springboot/README.md）
 ├── cyrene-ui/                     # 前端 UI
 ├── docker/
 │   ├── backend/Dockerfile         # 后端镜像（Spring Boot，暴露 9000）
@@ -206,6 +206,8 @@ CyreneAdmin/
 ## 文档
 
 - 系统模块自述：[cyrene-service-system/README.md](cyrene-service-system/README.md)
+- Solon 启动模块自述：[cyrene-starter-solon/README.md](cyrene-starter-solon/README.md)
+- Spring Boot 启动模块自述：[cyrene-starter-springboot/README.md](cyrene-starter-springboot/README.md)
 - 库表 E-R 与数据库文档：[cyrene-service-system/src/main/resources/db/DATABASE.md](cyrene-service-system/src/main/resources/db/DATABASE.md)
 - 公共模块自述：[cyrene-common/README.md](cyrene-common/README.md)
 - 接口文档：[doc-api/](doc-api/)
