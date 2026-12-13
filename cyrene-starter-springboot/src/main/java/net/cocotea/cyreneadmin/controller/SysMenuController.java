@@ -15,6 +15,7 @@ import net.cocotea.cyreneadmin.service.SysMenuService;
 import net.cocotea.cyreneadmin.model.ApiPage;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigInteger;
@@ -38,6 +39,7 @@ public class SysMenuController {
      * @param addDTO {@link SysMenuAddDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:add")
     @PostMapping("add")
     public ApiResult<Boolean> add(@Valid @RequestBody SysMenuAddDTO addDTO) throws BusinessException {
@@ -51,6 +53,7 @@ public class SysMenuController {
      * @param idList ID集合
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:delete")
     @PostMapping("deleteBatch")
     public ApiResult<Boolean> deleteBatch(@Valid @RequestBody List<BigInteger> idList) throws BusinessException {
@@ -64,6 +67,7 @@ public class SysMenuController {
      * @param updateDTO {@link SysMenuUpdateDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:update")
     @PostMapping("update")
     public ApiResult<Boolean> update(@Valid @RequestBody SysMenuUpdateDTO updateDTO) throws BusinessException {

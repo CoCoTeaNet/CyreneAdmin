@@ -11,6 +11,7 @@ import net.cocotea.cyreneadmin.model.dto.SysMenuUpdateDTO;
 import net.cocotea.cyreneadmin.model.vo.SysMenuVO;
 import net.cocotea.cyreneadmin.service.SysMenuService;
 import net.cocotea.cyreneadmin.model.ApiPage;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
 import org.noear.solon.annotation.*;
@@ -39,6 +40,7 @@ public class SysMenuController {
      * @param addDTO {@link SysMenuAddDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:add")
     @Post
     @Mapping("add")
@@ -53,6 +55,7 @@ public class SysMenuController {
      * @param idList ID集合
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:delete")
     @Post
     @Mapping("deleteBatch")
@@ -67,6 +70,7 @@ public class SysMenuController {
      * @param updateDTO {@link SysMenuUpdateDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:menu:update")
     @Post
     @Mapping("update")

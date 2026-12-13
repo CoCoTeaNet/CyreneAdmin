@@ -10,6 +10,7 @@ import net.cocotea.cyreneadmin.model.dto.SysRoleUpdateDTO;
 import net.cocotea.cyreneadmin.model.vo.SysRoleVO;
 import net.cocotea.cyreneadmin.service.SysRoleService;
 import net.cocotea.cyreneadmin.model.ApiPage;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
 import org.noear.solon.annotation.*;
@@ -39,6 +40,7 @@ public class SysRoleController {
      * @param addDTO {@link SysRoleAddDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:role:add")
     @Post
     @Mapping("/add")
@@ -53,6 +55,7 @@ public class SysRoleController {
      * @param updateDTO {@link SysRoleUpdateDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:role:update")
     @Post @Mapping("/update")
     public ApiResult<Boolean> update(@Validated @Body SysRoleUpdateDTO updateDTO) throws BusinessException {
@@ -66,6 +69,7 @@ public class SysRoleController {
      * @param id 角色ID
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:role:delete")
     @Post @Mapping("/delete/{id}")
     public ApiResult<Boolean> delete(@Path("id") BigInteger id) throws BusinessException {
@@ -79,6 +83,7 @@ public class SysRoleController {
      * @param idList 角色ID集合
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:role:delete")
     @Post @Mapping("/deleteBatch")
     public ApiResult<Boolean> deleteBatch(@Body List<BigInteger> idList) throws BusinessException {
@@ -92,6 +97,7 @@ public class SysRoleController {
      * @param grantDTO {@link SysRoleGrantDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:role:grant")
     @Post @Mapping("/grantPermissionsByRoleId")
     public ApiResult<Boolean> grantPermissionsByRoleId(@Validated @Body SysRoleGrantDTO grantDTO) throws BusinessException {

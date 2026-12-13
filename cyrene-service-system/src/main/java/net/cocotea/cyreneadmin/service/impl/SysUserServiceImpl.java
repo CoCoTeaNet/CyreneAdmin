@@ -100,8 +100,8 @@ public class SysUserServiceImpl implements SysUserService {
     public boolean update(SysUserUpdateDTO updateDTO) {
         checkAssignableRoles(updateDTO.getRoleIds(), updateDTO.getId());
         SysUser existUser = LambdaQuery.create(SysUser.class).bind(lightDao)
-                .eq(true, SysUser::getUsername, updateDTO.getUsername())
-                .ne(true, SysUser::getId, updateDTO.getId())
+                .eq(SysUser::getUsername, updateDTO.getUsername())
+                .ne(SysUser::getId, updateDTO.getId())
                 .getOne();
         if (existUser != null) {
             throw new BusinessException("已存在该用户名");

@@ -16,16 +16,18 @@ public interface SysLogService extends BaseService<ApiPage<SysLogVO>, SysLogPage
     /**
      * 通过日志类型保存
      *
-     * @param logType {@link LogTypeEnum}
-     * @param request {@link HttpServletRequest}
-     * @throws BusinessException 异常抛出
+     * @param logType    {@link LogTypeEnum}
+     * @param realIp     请求真实IP
+     * @param methodName 请求方法（GET/POST 等）
      */
-    void saveByLogType(Integer logType, String realIp, String methodName) throws BusinessException;
+    void saveByLogType(Integer logType, String realIp, String methodName);
 
     /**
      * 错误日志保存
      *
-     * @param request {@link HttpServletRequest}
+     * @param realIp     请求真实IP
+     * @param methodName 请求方法（GET/POST 等）
+     * @param apiPath    接口请求路径
      */
-    void saveErrorLog(String realIp, String methodName);
+    void saveErrorLog(String realIp, String methodName, String apiPath);
 }

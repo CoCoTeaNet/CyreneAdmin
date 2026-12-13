@@ -9,6 +9,7 @@ import org.sagacity.sqltoy.config.annotation.Column;
 import org.sagacity.sqltoy.config.annotation.Entity;
 import org.sagacity.sqltoy.config.annotation.Id;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -23,10 +24,9 @@ import java.time.LocalDateTime;
 @Entity(tableName="sys_menu",comment="系统菜单表",pk_constraint="PRIMARY")
 public class SysMenu implements Serializable {
 	
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 9042435470309456633L;
+
+	@Serial
+    private static final long serialVersionUID = 9042435470309456633L;
 /*---begin-auto-generate-don't-update-this-area--*/	
 
 	@Id(strategy="generator",generator="org.sagacity.sqltoy.plugins.id.impl.SnowflakeIdGenerator")

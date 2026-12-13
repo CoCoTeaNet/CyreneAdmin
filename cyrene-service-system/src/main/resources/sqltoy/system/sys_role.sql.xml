@@ -4,6 +4,7 @@
         xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
 
     <sql id="sys_role_findUserRole">
+        <remarks>按用户 ID 批量查询已分配角色：关联 sys_user_role 与 sys_role，过滤已逻辑删除的角色，返回 user_id/role_id/role_name 供用户列表回显</remarks>
         <value>
             <![CDATA[
             select a.user_id, a.role_id, b.role_name

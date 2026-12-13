@@ -7,6 +7,7 @@ import net.cocotea.cyreneadmin.model.dto.SysLogPageDTO;
 import net.cocotea.cyreneadmin.model.vo.SysLogVO;
 import net.cocotea.cyreneadmin.service.SysLogService;
 import net.cocotea.cyreneadmin.model.ApiPage;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
 import org.noear.solon.annotation.*;
@@ -49,6 +50,7 @@ public class SysLogController {
      * @param ids 日志ID集合
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:log:delete")
     @Post @Mapping("/deleteBatch")
     public ApiResult<Boolean> deleteBatch(@Body List<BigInteger> ids) throws BusinessException {

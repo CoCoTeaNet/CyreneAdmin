@@ -1,9 +1,9 @@
 package net.cocotea.cyreneadmin.service.impl;
 
-import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.thread.ThreadUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.noear.solon.data.annotation.Tran;
 import org.springframework.transaction.annotation.Transactional;
 import net.cocotea.cyreneadmin.model.dto.SysLogAddDTO;
@@ -25,6 +25,7 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @RequiredArgsConstructor
 public class SysLogServiceImpl implements SysLogService {
 
@@ -32,10 +33,9 @@ public class SysLogServiceImpl implements SysLogService {
     private final LightDao lightDao;
 
     @Override
-    public boolean add(SysLogAddDTO sysLogAddDTO) throws BusinessException {
-        SysLog sysOperationLog = BeanUtil.toBean(sysLogAddDTO, SysLog.class);
-        Object save = lightDao.save(sysOperationLog);
-        return save != null;
+    public boolean add(SysLogAddDTO param) throws BusinessException {
+        // 入参 DTO 无 sqltoy 实体元信息，落库前需转换为 PO
+        return lightDao.save(BeanUtil.toBean(param, SysLog.class)) != null;
     }
 
     @Tran
@@ -74,38 +74,45 @@ public class SysLogServiceImpl implements SysLogService {
 
     @Override
     public void saveByLogType(Integer logType, String realIp, String methodName) {
-        BigInteger loginId = LoginUtils.loginId();
+        if (!appSystemProp.getSaveLog()) {
+            return;
+        }
+        // Sa-Token 上下文基于 ThreadLocal，操作人必须在请求线程内解析，异步线程中取不到
+        BigInteger operator = LoginUtils.loginId();
         ThreadUtil.execAsync(() -> {
-            if (appSystemProp.getSaveLog()) {
-                SysLogAddDTO sysLogAddDTO = new SysLogAddDTO();
-                sysLogAddDTO.setIpAddress(realIp);
-                sysLogAddDTO.setLogType(logType);
-                sysLogAddDTO.setRequestWay(methodName);
-                sysLogAddDTO.setOperator(loginId);
-                sysLogAddDTO.setLogStatus(LogStatusEnum.SUCCESS.getCode());
-                try {
-                    add(sysLogAddDTO);
-                } catch (BusinessException e) {
-                    throw new RuntimeException(e);
-                }
+            SysLogAddDTO param = new SysLogAddDTO()
+                .setIpAddress(realIp)
+                .setLogType(logType)
+                .setRequestWay(methodName)
+                .setOperator(operator)
+                .setLogStatus(LogStatusEnum.SUCCESS.getCode());
+            try {
+                add(param);
+            } catch (Exception e) {
+                // 异步任务无调用方，记录日志即可，不可外抛
+                log.warn("保存登录日志失败, logType={}, ip={}", logType, realIp, e);
             }
         });
     }
 
     @Override
-    public void saveErrorLog(String realIp, String methodName) {
-        if (StpUtil.isLogin() && appSystemProp.getSaveLog()) {
-            SysLogAddDTO sysLogAddDTO = new SysLogAddDTO();
-            sysLogAddDTO.setIpAddress(realIp);
-            sysLogAddDTO.setLogType(LogTypeEnum.OPERATION.getCode());
-            sysLogAddDTO.setRequestWay(methodName);
-            sysLogAddDTO.setOperator(LoginUtils.loginId());
-            sysLogAddDTO.setLogStatus(LogStatusEnum.ERROR.getCode());
-            try {
-                add(sysLogAddDTO);
-            } catch (BusinessException e) {
-                throw new RuntimeException(e);
-            }
+    public void saveErrorLog(String realIp, String methodName, String apiPath) {
+        if (!appSystemProp.getSaveLog()) {
+            return;
+        }
+        try {
+            // 未登录 / 权限不足等异常同样需要错误审计，operator 允许为空
+            SysLogAddDTO param = new SysLogAddDTO()
+                .setIpAddress(realIp)
+                .setLogType(LogTypeEnum.OPERATION.getCode())
+                .setRequestWay(methodName)
+                .setApiPath(apiPath)
+                .setOperator(LoginUtils.loginId())
+                .setLogStatus(LogStatusEnum.ERROR.getCode());
+            add(param);
+        } catch (Exception e) {
+            // 本方法在全局异常处理器内被调用，记录日志失败不能影响统一响应
+            log.warn("保存错误日志失败, ip={}", realIp, e);
         }
     }
 }

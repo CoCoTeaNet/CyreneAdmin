@@ -4,7 +4,7 @@
         xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
 
     <sql id="sys_log_JOIN_findList">
-        <remarks></remarks>
+        <remarks>操作日志分页列表：关联 sys_user 取操作人账号/昵称，支持按日志编号、请求方式、接口路径、操作人模糊筛选</remarks>
         <value>
             <![CDATA[
                 select
