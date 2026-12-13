@@ -1,10 +1,13 @@
 services:
-  # 后端 API（Spring Boot）
+  # 后端 API（Spring Boot 或 Solon，由 CYRENE_STARTER 决定）
   cyrene-server:
     build:
       context: .
       dockerfile: docker/backend/Dockerfile
-    image: cocotea/cyrene-server:latest
+      args:
+        STARTER: ${CYRENE_STARTER:-springboot}
+    # 镜像 tag 跟随启动模块，避免 solon / springboot 互相覆盖
+    image: cocotea/cyrene-server:${CYRENE_STARTER:-springboot}
     container_name: cyrene-server
     ports:
       - "9000:9000"  # 后端 API
@@ -14,6 +17,7 @@ services:
       redis:
         condition: service_started
     environment:
+      # 仅 Spring Boot 读取；Solon 由 entrypoint 传 --env=docker
       - SPRING_PROFILES_ACTIVE=docker
     volumes:
       # 上传文件（头像等）持久化 /data/files，容器重建不丢

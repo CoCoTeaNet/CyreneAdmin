@@ -8,7 +8,7 @@ solon.app:
 #添加静态目录映射
 solon.staticfiles.mappings:
   - path: "/download/" #路径，可以是目录或单文件
-    repository: "D:/server/file/" #1.添加本地绝对目录（仓库只能是目录）
+    repository: "/data/files/default/" #容器内文件存放目录（与 myapp.file.default-path 一致）
 
 
 sqltoy:
@@ -46,7 +46,7 @@ myapp:
   # MySQL
   db1:
     schema: cyrene_admin
-    jdbcUrl: jdbc:mysql://mysql:3306/cyrene_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
+    jdbcUrl: jdbc:mysql://mysql:3306/cyrene_admin?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&tinyInt1isBit=false
     driverClassName: com.mysql.cj.jdbc.Driver
     username: tester
     password: tester

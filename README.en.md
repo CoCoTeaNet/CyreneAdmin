@@ -45,10 +45,15 @@ CyreneAdmin is a modern admin management system with dual-framework support (Spr
 
 ## Docker Deployment Demo
 
-`docker-compose.yml` starts two separate app containers — `cyrene-ui` (Nginx + static build) and `cyrene-server` (Spring Boot API) — plus MySQL and Redis.
+`docker-compose.yml` starts two separate app containers — `cyrene-ui` (Nginx + static build) and `cyrene-server` (API) — plus MySQL and Redis.
+
+The backend image supports both the **Spring Boot** and **Solon** starters. It builds the Spring Boot module by default; switch with `CYRENE_STARTER`:
 
 ```shell
 docker compose up -d --build
+
+# Solon starter instead
+CYRENE_STARTER=solon docker compose up -d --build
 ```
 
 | Entry | Address |
@@ -56,9 +61,9 @@ docker compose up -d --build
 | Frontend (Nginx) | http://localhost:8080 |
 | Backend API | http://localhost:9000/api |
 
-Images built locally: `cocotea/cyrene-ui:latest`, `cocotea/cyrene-server:latest`.
+Images built locally: `cocotea/cyrene-ui:latest`, `cocotea/cyrene-server:springboot`, `cocotea/cyrene-server:solon` (one tag per starter, so the two variants don't overwrite each other).
 
-> The Docker images package the **Spring Boot** starter only. `cyrene-starter-solon`'s `app-docker.yml` is not used by compose and is kept only as a reference for running the Solon variant in a container manually.
+Both starters use the `docker` profile: Spring Boot reads `application-docker.yml` via `SPRING_PROFILES_ACTIVE=docker`, Solon reads `app-docker.yml` via `--env=docker` passed by the entrypoint.
 
 ## Screenshots
 

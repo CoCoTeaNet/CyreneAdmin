@@ -85,11 +85,21 @@ CyreneAdmin 是一个现代化的后台管理系统，提供双框架支持（Sp
 
 ### Docker Compose（推荐）
 
-仓库内 `docker-compose.yml` 会一并启动 **前后端两个容器** + MySQL + Redis。后端容器为 **Spring Boot** 启动模块，前端容器为 Nginx 托管构建产物并反代 `/api/`。
+仓库内 `docker-compose.yml` 会一并启动 **前后端两个容器** + MySQL + Redis。前端容器为 Nginx 托管构建产物并反代 `/api/`；后端容器打哪个启动模块由 `CYRENE_STARTER` 决定。
 
-> Docker 镜像仅打包 Spring Boot 启动模块；`cyrene-starter-solon` 的 `app-docker.yml` 不会被 compose 使用，仅在手动把 Solon 版打进容器时作为参考。
+> 后端镜像同时支持 **Spring Boot** 与 **Solon** 两个启动模块，默认 `springboot`。切换只需设置环境变量，无需改文件。
 
 ```shell
+docker compose up -d --build
+
+# 或切换到 Solon 启动模块
+CYRENE_STARTER=solon docker compose up -d --build
+```
+
+Windows PowerShell 写法：
+
+```powershell
+$env:CYRENE_STARTER = "solon"
 docker compose up -d --build
 ```
 
@@ -113,8 +123,14 @@ docker compose down -v && docker compose up -d --build
 说明：
 
 - MySQL 已强制 `utf8mb4`（见 `docker/mysql/conf.d/charset.cnf`），避免中文种子双重编码
-- 应用 profile 为 `docker`（`SPRING_PROFILES_ACTIVE=docker`）
-- 本地镜像名：前端 `cocotea/cyrene-ui:latest`、后端 `cocotea/cyrene-server:latest`
+- 后端 profile 统一为 `docker`：Spring Boot 读 `application-docker.yml`（`SPRING_PROFILES_ACTIVE=docker`），Solon 读 `app-docker.yml`（入口脚本传 `--env=docker`）
+- 镜像名：前端 `cocotea/cyrene-ui:latest`；后端 `cocotea/cyrene-server:springboot` / `cocotea/cyrene-server:solon`（tag 跟随启动模块，两个变体互不覆盖）
+- 单独构建某个变体：
+
+  ```shell
+  docker build -f docker/backend/Dockerfile --build-arg STARTER=solon -t cocotea/cyrene-server:solon .
+  ```
+
 - 上传文件持久化在命名卷 `files_data`（容器内 `/data/files`）
 
 ### 本地开发
