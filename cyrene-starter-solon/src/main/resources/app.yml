@@ -46,16 +46,12 @@ myapp:
     scripts: classpath:db/ddl.sql,classpath:db/init-data.sql,classpath:db/init-menu-zh.sql
   # 路由放行（用逗号分割）
   excludes: /system/dashboard/index,/system/login,/system/captcha,/
-  # 文件存放配置
+  # 文件存放配置（当前仅头像上传有落盘逻辑）
   file:
-    # 默认文件存放位置
-    default-path: ./files/default/
     # 头像保存位置
     avatar: ./files/avatar/
-    # 支持上传的文件格式
+    # 上传允许的文件后缀
     support-filetype: pdf,doc,docx,ppt,txt,md,xlsx,xlx,jpg,png
-    # 媒体格式
-    media-filetype: mp4,avi,mpg,mpeg,wmv,flv,swf,mov,mkv
   # MySQL
   db1:
     schema: cyrene_admin

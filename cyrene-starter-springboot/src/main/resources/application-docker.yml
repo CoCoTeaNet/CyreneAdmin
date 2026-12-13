@@ -1,6 +1,5 @@
 myapp:
   file:
-    default-path: /data/files/default/
     avatar: /data/files/avatar/
   rd1:
     server: redis:6379
