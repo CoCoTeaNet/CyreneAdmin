@@ -85,7 +85,7 @@ CyreneAdmin 是一个现代化的后台管理系统，提供双框架支持（Sp
 
 ### Docker Compose（推荐）
 
-仓库内 `docker-compose.yml` 会一并启动应用、MySQL、Redis。Docker 镜像默认打包 **Spring Boot** 启动模块。
+仓库内 `docker-compose.yml` 会一并启动 **前后端两个容器** + MySQL + Redis。后端容器为 **Spring Boot** 启动模块，前端容器为 Nginx 托管构建产物并反代 `/api/`。
 
 ```shell
 docker compose up -d --build
@@ -101,7 +101,8 @@ docker compose up -d --build
 常用命令：
 
 ```shell
-docker compose logs -f cyrene-admin
+docker compose logs -f cyrene-ui        # 前端
+docker compose logs -f cyrene-server    # 后端
 docker compose down
 # 清空数据卷后重建（会重新执行种子脚本）
 docker compose down -v && docker compose up -d --build
@@ -111,7 +112,8 @@ docker compose down -v && docker compose up -d --build
 
 - MySQL 已强制 `utf8mb4`（见 `docker/mysql/conf.d/charset.cnf`），避免中文种子双重编码
 - 应用 profile 为 `docker`（`SPRING_PROFILES_ACTIVE=docker`）
-- 本地镜像名：`cocotea/cyrene-admin:latest`
+- 本地镜像名：前端 `cocotea/cyrene-ui:latest`、后端 `cocotea/cyrene-server:latest`
+- 上传文件持久化在命名卷 `files_data`（容器内 `/data/files`）
 
 ### 本地开发
 
@@ -175,11 +177,12 @@ CyreneAdmin/
 ├── cyrene-starter-solon/          # Solon 启动模块
 ├── cyrene-starter-springboot/     # Spring Boot 启动模块
 ├── cyrene-ui/                     # 前端 UI
-├── docker/mysql/conf.d/           # MySQL utf8mb4 配置
-├── docker-compose.yml             # 一键编排
-├── Dockerfile                     # 多阶段构建（Spring Boot + 前端）
-├── nginx.conf                     # 前端静态资源与 API 反代
-└── start.sh                       # 容器内启动 Nginx + Java
+├── docker/
+│   ├── backend/Dockerfile         # 后端镜像（Spring Boot，暴露 9000）
+│   ├── frontend/Dockerfile        # 前端镜像（Vite 构建 + Nginx，暴露 8080）
+│   ├── frontend/default.conf      # Nginx 静态资源与 /api 反代
+│   └── mysql/conf.d/              # MySQL utf8mb4 配置
+└── docker-compose.yml             # 一键编排（cyrene-ui + cyrene-server）
 ```
 
 ## 文档

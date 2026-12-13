@@ -45,9 +45,18 @@ CyreneAdmin is a modern admin management system with dual-framework support (Spr
 
 ## Docker Deployment Demo
 
+`docker-compose.yml` starts two separate app containers — `cyrene-ui` (Nginx + static build) and `cyrene-server` (Spring Boot API) — plus MySQL and Redis.
+
 ```shell
-docker pull cocoteanet/cyrene-admin:latest
+docker compose up -d --build
 ```
+
+| Entry | Address |
+| --- | --- |
+| Frontend (Nginx) | http://localhost:8080 |
+| Backend API | http://localhost:9000/api |
+
+Images built locally: `cocotea/cyrene-ui:latest`, `cocotea/cyrene-server:latest`.
 
 ## Screenshots
 

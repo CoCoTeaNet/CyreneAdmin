@@ -1,13 +1,13 @@
 services:
-  cyrene-admin:
+  # 后端 API（Spring Boot）
+  cyrene-server:
     build:
       context: .
-      dockerfile: Dockerfile
-    image: cocotea/cyrene-admin:latest
-    container_name: cyrene-admin
+      dockerfile: docker/backend/Dockerfile
+    image: cocotea/cyrene-server:latest
+    container_name: cyrene-server
     ports:
-      - "8080:8080"  # Frontend (Nginx, non-root)
-      - "9000:9000"  # Backend API
+      - "9000:9000"  # 后端 API
     depends_on:
       mysql:
         condition: service_healthy
@@ -15,6 +15,24 @@ services:
         condition: service_started
     environment:
       - SPRING_PROFILES_ACTIVE=docker
+    volumes:
+      # 上传文件（头像等）持久化 /data/files，容器重建不丢
+      - files_data:/data/files
+    networks:
+      - cyrene-network
+
+  # 前端（Nginx 静态资源 + /api 反向代理到 cyrene-server）
+  cyrene-ui:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    image: cocotea/cyrene-ui:latest
+    container_name: cyrene-ui
+    ports:
+      - "8080:8080"  # 前端入口
+    depends_on:
+      cyrene-server:
+        condition: service_healthy
     networks:
       - cyrene-network
 
@@ -60,6 +78,7 @@ services:
 volumes:
   mysql_data:
   redis_data:
+  files_data:
 
 networks:
   cyrene-network:
