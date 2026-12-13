@@ -87,6 +87,8 @@ CyreneAdmin 是一个现代化的后台管理系统，提供双框架支持（Sp
 
 仓库内 `docker-compose.yml` 会一并启动 **前后端两个容器** + MySQL + Redis。后端容器为 **Spring Boot** 启动模块，前端容器为 Nginx 托管构建产物并反代 `/api/`。
 
+> Docker 镜像仅打包 Spring Boot 启动模块；`cyrene-starter-solon` 的 `app-docker.yml` 不会被 compose 使用，仅在手动把 Solon 版打进容器时作为参考。
+
 ```shell
 docker compose up -d --build
 ```

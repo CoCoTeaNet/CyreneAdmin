@@ -58,6 +58,8 @@ docker compose up -d --build
 
 Images built locally: `cocotea/cyrene-ui:latest`, `cocotea/cyrene-server:latest`.
 
+> The Docker images package the **Spring Boot** starter only. `cyrene-starter-solon`'s `app-docker.yml` is not used by compose and is kept only as a reference for running the Solon variant in a container manually.
+
 ## Screenshots
 
 <table>

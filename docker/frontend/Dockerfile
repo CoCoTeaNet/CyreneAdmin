@@ -19,8 +19,13 @@ USER node
 
 RUN pnpm install --frozen-lockfile
 
-COPY --chown=node:node cyrene-ui/src ./src/
-COPY --chown=node:node cyrene-ui/index.html ./
+# 余下源码与构建输入整体拷入（node_modules / dist 已由 .dockerignore 排除）。
+# 不手写白名单：曾漏掉 .env.production 导致 VITE_API_CONTEXT_PATH 变 undefined，
+# 以及 public/ 导致 favicon.ico 404。
+COPY --chown=node:node cyrene-ui/ ./
+
+# 兜底校验：缺 .env.production 时产物 URL 会变成 "undefined/system/..."，此处直接构建失败
+RUN grep -q '^VITE_API_CONTEXT_PATH' .env.production
 
 RUN pnpm run build
 
