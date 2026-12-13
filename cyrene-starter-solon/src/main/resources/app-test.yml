@@ -33,6 +33,7 @@ sqltoy:
 myapp:
   password: 'Cyr3ne@2024!T3st'
   password-salt: Admin@salt
+  # 开启权限/角色缓存
   permission-cache: false
   save-log: true
   # 测试库由 docker entrypoint 初始化，关闭 auto-ddl 避免干扰

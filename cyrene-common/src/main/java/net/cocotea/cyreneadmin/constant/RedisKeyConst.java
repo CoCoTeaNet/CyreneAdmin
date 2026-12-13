@@ -28,6 +28,11 @@ public class RedisKeyConst {
     public final static String USER_PERMISSION = "USER_PERMISSION_%s";
 
     /**
+     * 用户缓存角色，参数为用户id
+     */
+    public final static String USER_ROLE = "USER_ROLE_%s";
+
+    /**
      * 通知消息 NOTIFY_SET_类型_接收人
      */
     public final static String NOTIFY_SET = "NOTIFY_SET_%s_%s";

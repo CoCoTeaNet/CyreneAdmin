@@ -92,8 +92,9 @@ public class SysLoginController {
     @Post
     @Mapping("/logout")
     public ApiResult<?> logout() {
-        // 删除权限缓存
+        // 删除权限与角色缓存
         redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, StpUtil.getLoginId()));
+        redisService.delete(String.format(RedisKeyConst.USER_ROLE, StpUtil.getLoginId()));
         redisService.delete(String.format(RedisKeyConst.ONLINE_USER, StpUtil.getLoginId()));
         StpUtil.logout();
         return ApiResult.ok();

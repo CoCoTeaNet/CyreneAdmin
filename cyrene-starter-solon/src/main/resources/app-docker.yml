@@ -22,7 +22,7 @@ myapp:
   password: admin#123456
   # 密码加密的加盐
   password-salt: Admin@salt
-  # 开启缓存
+  # 开启权限/角色缓存
   permission-cache: false
   # 是否开启系统日志保存功能
   save-log: true

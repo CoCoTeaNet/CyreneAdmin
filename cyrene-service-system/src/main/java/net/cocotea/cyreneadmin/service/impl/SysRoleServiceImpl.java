@@ -2,6 +2,7 @@ package net.cocotea.cyreneadmin.service.impl;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.json.JSONUtil;
 import lombok.RequiredArgsConstructor;
 import net.cocotea.cyreneadmin.model.dto.SysRoleAddDTO;
 import net.cocotea.cyreneadmin.model.dto.SysRoleGrantDTO;
@@ -103,8 +104,8 @@ public class SysRoleServiceImpl implements SysRoleService {
         }
         SysRole sysRole = lightDao.convertType(updateDTO, SysRole.class);
         Long update = lightDao.update(sysRole);
-        // 角色标识变化会影响角色鉴权，清理该角色下用户的权限缓存
-        clearUserPermissionCache(roleId);
+        // 角色标识变化会影响权限与角色鉴权，清理该角色下用户的缓存
+        clearUserCache(roleId);
         return update > 0;
     }
 
@@ -154,8 +155,8 @@ public class SysRoleServiceImpl implements SysRoleService {
                     .collect(Collectors.toList());
             result = lightDao.saveOrUpdateAll(sysRoleMenuList) > 0;
         }
-        // 授权变化后清理该角色下用户的权限缓存，避免继续使用旧权限
-        clearUserPermissionCache(roleId);
+        // 授权变化后清理该角色下用户的缓存，避免继续使用旧权限
+        clearUserCache(roleId);
         return result;
     }
 
@@ -175,6 +176,31 @@ public class SysRoleServiceImpl implements SysRoleService {
                 .in(true, SysRole::getId, roleIds)
                 .find();
         return Convert.toList(SysRoleVO.class, roleList);
+    }
+
+    @Override
+    public List<SysRoleVO> cacheRole(BigInteger userId) {
+        // 过滤空标识，避免鉴权集合出现 null
+        List<SysRoleVO> roles = loadByUserId(userId).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getRoleKey()))
+                .toList();
+        redisService.save(String.format(RedisKeyConst.USER_ROLE, userId), JSONUtil.toJsonStr(roles), 3600 * 24L);
+        return roles;
+    }
+
+    @Override
+    public List<SysRoleVO> getCacheRole(BigInteger userId) {
+        String s = redisService.get(String.format(RedisKeyConst.USER_ROLE, userId));
+        // 缓存不存在时返回 null，由调用方回源并写入缓存
+        if (StringUtil.isBlank(s)) {
+            return null;
+        }
+        return JSONUtil.toList(s, SysRoleVO.class);
+    }
+
+    @Override
+    public void clearUserRoleCache(BigInteger userId) {
+        redisService.delete(String.format(RedisKeyConst.USER_ROLE, userId));
     }
 
     @Override
@@ -202,7 +228,7 @@ public class SysRoleServiceImpl implements SysRoleService {
                 .eq(true, SysRoleMenu::getRoleId, id)
                 .delete();
         // 必须在删除用户角色关联前清理缓存，否则已查不到该角色下的用户
-        clearUserPermissionCache(id);
+        clearUserCache(id);
         LambdaDelete.create(SysUserRole.class).bind(lightDao)
                 .eq(true, SysUserRole::getRoleId, id)
                 .delete();
@@ -243,14 +269,19 @@ public class SysRoleServiceImpl implements SysRoleService {
     }
 
     /**
-     * 清理某角色下所有用户的权限缓存
+     * 清理某角色下所有用户的权限与角色缓存
+     * <p>
+     * 角色授权、角色标识变更、角色删除都会影响这些用户的鉴权结果，必须一并失效，
+     * 否则开了 {@code myapp.permission-cache} 后会继续使用旧数据。
      */
-    private void clearUserPermissionCache(BigInteger roleId) {
+    private void clearUserCache(BigInteger roleId) {
         List<BigInteger> userIds = LambdaQuery.create(SysUserRole.class).bind(lightDao)
                 .eq(true, SysUserRole::getRoleId, roleId)
                 .find().stream().map(SysUserRole::getUserId).toList();
-        userIds.forEach(userId ->
-                redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, userId)));
+        userIds.forEach(userId -> {
+            redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, userId));
+            redisService.delete(String.format(RedisKeyConst.USER_ROLE, userId));
+        });
     }
 
     @Override
