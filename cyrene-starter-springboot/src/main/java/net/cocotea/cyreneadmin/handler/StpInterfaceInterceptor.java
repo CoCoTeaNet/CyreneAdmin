@@ -1,5 +1,6 @@
 package net.cocotea.cyreneadmin.handler;
 
+import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.stp.StpInterface;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
@@ -44,6 +45,7 @@ public class StpInterfaceInterceptor implements StpInterface {
      *
      * @param loginId   当前登录用户 id（Sa-Token 传入的原始值）
      * @param loginType 账号体系标识，多账号体系时才需要区分，本项目只用默认体系
+     * @throws NotLoginException 未登录抛 NotLoginException
      * @return 权限码集合
      */
     @Override
@@ -87,7 +89,8 @@ public class StpInterfaceInterceptor implements StpInterface {
      *
      * @param loginId   当前登录用户 id
      * @param loginType 账号体系标识，本项目只用默认体系
-     * @return 角色标识集合
+     * @throws NotLoginException 未登录抛 NotLoginException
+     * @return 当前用户的角色标识集合
      */
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
