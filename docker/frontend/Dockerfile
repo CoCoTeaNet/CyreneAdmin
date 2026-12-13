@@ -30,13 +30,16 @@ RUN grep -q '^VITE_API_CONTEXT_PATH' .env.production
 RUN pnpm run build
 
 # Stage 2: Nginx 运行时
-FROM nginx:1.30.9-alpine
+# 版本选择：1.31.11 为 2026-12-09 安全版本（修复 CVE-2026-137663/141128/141132/
+# 141133/141135/141138）；用 -alpine-slim 变体，包数从 68 降到 19，
+# 不含 curl/geoip/njs/xslt/image-filter/libxml2 等本服务用不到的模块。
+FROM nginx:1.31.11-alpine-slim
 
 LABEL maintainer="CyreneAdmin" \
       description="CyreneAdmin Frontend (Nginx + Vite dist)" \
       version="1.0.0"
 
-RUN rm -f /etc/nginx/conf.d/default.conf
+RUN rm -f /etc/nginx/conf.d/default.conf /usr/share/nginx/html/index.html /usr/share/nginx/html/50x.html
 
 COPY --from=frontend-builder /home/node/app/dist/ /usr/share/nginx/html/
 COPY docker/frontend/default.conf /etc/nginx/conf.d/default.conf
