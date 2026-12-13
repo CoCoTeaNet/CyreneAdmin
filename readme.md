@@ -21,6 +21,7 @@
   <a href="#简介">简介</a> •
   <a href="#特性">特性</a> •
   <a href="#技术架构">技术架构</a> •
+  <a href="#c4-架构视图">C4 架构视图</a> •
   <a href="#环境要求">环境要求</a> •
   <a href="#快速开始">快速开始</a> •
   <a href="#项目结构">项目结构</a> •
@@ -71,6 +72,122 @@ CyreneAdmin 是一个现代化的后台管理系统，提供双框架支持（Sp
 | Axios | HTTP 客户端 | 1.20+ |
 | Vite | 构建工具 | 8.x |
 | pnpm | 包管理 | 10.30+ |
+
+## C4 架构视图
+
+采用 [C4 模型](https://c4model.com/) 从三个层级描述系统：**系统上下文**（系统与外部的关系）、**容器**（可独立部署的单元）、**组件**（容器内部的分层）。三张图均由 Mermaid C4 语法渲染，可直接在 GitHub、GitLab、VS Code 等环境查看。
+
+### 1. 系统上下文
+
+CyreneAdmin 是面向内部人员的后台管理平台，**当前不依赖第三方外部系统**（无短信、邮件、对象存储、支付等集成），因此上下文只包含使用者与系统本身。
+
+```mermaid
+C4Context
+    title CyreneAdmin 系统上下文
+
+    Person(user, "后台用户", "管理员或普通角色，通过浏览器使用系统")
+
+    System(cyrene, "CyreneAdmin", "后台管理平台：用户、角色、菜单权限、字典与操作日志")
+
+    Rel(user, cyrene, "登录并管理数据", "HTTP / HTTPS")
+
+    UpdateRelStyle(user, cyrene, $offsetX="0", $offsetY="20")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+### 2. 容器视图
+
+前端与后端是**两个独立容器**，由 `docker-compose.yml` 编排在同一个 bridge 网络 `cyrene-network` 上。前端容器内的 Nginx 既托管 SPA 静态产物，也承担 `/api/` 反向代理，因此浏览器只访问 `8080` 一个端口。
+
+`CyreneUI` 容器内部的构成（Nginx 托管与反代规则、SPA 运行时、前端源码关注点）只在前端模块文档 [cyrene-ui/README.md](cyrene-ui/README.md) 展开，此处保持系统级粒度。
+
+```mermaid
+C4Container
+    title CyreneAdmin 容器视图
+
+    Person(user, "后台用户", "浏览器中的管理员或普通角色")
+
+    System_Boundary(cyrene, "CyreneAdmin") {
+        Container(ui, "CyreneUI", "Vue 3 + Vite + Element Plus / Nginx", "托管 SPA 构建产物，并把 /api 反向代理到后端")
+        Container(server, "Cyrene Server", "Spring Boot 3.5 或 Solon 3.10 / JDK 17", "暴露 /api 下的 REST 接口，Sa-Token 负责会话与权限")
+        ContainerDb(redis, "Redis", "Redis 7.4", "Sa-Token 会话、验证码、权限缓存、在线用户")
+        ContainerDb(mysql, "MySQL", "MySQL 8.4", "业务数据：用户、角色、菜单、字典、操作日志")
+    }
+
+    Rel(user, ui, "访问页面", "HTTP :8080")
+    Rel(ui, server, "调用 REST 接口", "/api 反向代理 → :9000")
+    Rel(server, mysql, "读写业务数据", "SQLToy / JDBC")
+    Rel(server, redis, "存会话与缓存", "RedisX / DB 1")
+
+    UpdateRelStyle(ui, server, $offsetX="-20", $offsetY="40")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
+
+对应的部署事实：
+
+| 容器 | 镜像 / 构建 | 对外端口 | 数据卷 | 启动依赖 |
+| --- | --- | --- | --- | --- |
+| `cyrene-ui` | `docker/frontend/Dockerfile`（pnpm 构建 + Nginx） | `8080` | 无（构建产物随镜像） | `cyrene-server` healthy |
+| `cyrene-server` | `docker/backend/Dockerfile`（`STARTER` 选择 `springboot` / `solon`） | `9000` | `files_data` → `/data/files` | `mysql` healthy、`redis` started |
+| `cyrene-mysql` | `mysql:8.4.13`，`utf8mb4_unicode_ci` | `3306` | `mysql_data` | 无 |
+| `cyrene-redis` | `redis:7.4.12-alpine` | `6379` | `redis_data` | 无 |
+
+> 后端容器实际**只运行其中一个启动模块**，由 `CYRENE_STARTER` 决定；两者共享同一套业务代码，见下方组件视图。
+
+### 3. 组件视图
+
+`cyrene-server` 内部按 Maven 模块划分为三层。图中箭头表示**运行期调用方向**，不是编译期依赖方向（编译期依赖见本节末尾）。
+
+```mermaid
+C4Component
+    title CyreneAdmin 组件视图 — cyrene-server 内部
+
+    Container(ui, "CyreneUI", "Vue 3 + Nginx", "浏览器中的后台界面")
+    ContainerDb(mysql, "MySQL", "MySQL 8.4", "业务数据")
+    ContainerDb(redis, "Redis", "Redis 7.4", "会话与缓存")
+
+    Container_Boundary(server, "cyrene-server") {
+        Component(web, "Web 接入层", "cyrene-starter-springboot / cyrene-starter-solon", "7 个 /system 接口、Sa-Token 鉴权、操作日志、全局异常")
+        Component(biz, "系统业务层", "cyrene-service-system", "用户 / 角色 / 菜单 / 字典 / 日志 / 仪表盘，含 SQLToy XML")
+        Component(core, "公共契约层", "cyrene-common", "ApiResult、ApiPage、枚举、RedisService、AutoDdl")
+    }
+
+    Rel(ui, web, "调用 /api 接口", "JSON over HTTP")
+    Rel(web, biz, "调用 Service")
+    Rel(web, core, "返回 ApiResult、在线续期")
+    Rel(biz, core, "复用外壳与 RedisService")
+    Rel(biz, mysql, "增删改查", "SQLToy LightDao")
+    Rel(core, redis, "读写键值", "RedisClient")
+
+    UpdateRelStyle(web, core, $offsetX="0", $offsetY="-60")
+    UpdateRelStyle(biz, core, $offsetX="0", $offsetY="40")
+    UpdateRelStyle(biz, mysql, $offsetX="0", $offsetY="-20")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
+
+各层职责：
+
+| 层 | 模块 | 主要内容 |
+| --- | --- | --- |
+| Web 接入层 | `cyrene-starter-springboot` / `cyrene-starter-solon` | 启动类、7 个 Controller、Sa-Token 鉴权、操作日志拦截、全局异常、序列化配置 |
+| 系统业务层 | `cyrene-service-system` | 6 个 Service（用户 / 角色 / 菜单 / 字典 / 日志 / 仪表盘）、PO/DTO/VO、SQLToy XML、建表与种子 SQL |
+| 公共契约层 | `cyrene-common` | `ApiResult` / `ApiPage` 外壳、枚举、`BaseService` 契约、`RedisService`、`AutoDdlExecutor`、文件与参数工具 |
+
+编译期模块依赖（与上图箭头方向不同，注意区分）：
+
+```text
+cyrene-starter-springboot ─┐
+                           ├──→ cyrene-service-system ──→ cyrene-common
+cyrene-starter-solon ──────┘
+```
+
+两个 starter 之间互不依赖；`cyrene-service-system` 不含 Controller，Web 层由各 starter 各自实现。
+
+### 未覆盖的层级
+
+- **动态视图（C4Dynamic）**：登录是「验证码 → SM2 加密 → 换 token」的多步交互，建议用时序图单独维护
+- **部署视图（C4Deployment）**：编排细节已由上方容器部署表与 `docker-compose.yml` 覆盖
+- 库表结构见 [E-R 图与数据库文档](cyrene-service-system/src/main/resources/db/DATABASE.md)
 
 ## 环境要求
 
