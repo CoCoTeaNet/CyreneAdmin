@@ -51,8 +51,10 @@ public class WebMvcConfig {
                     .setServer("sa-server")
                     // 是否可以在iframe显示视图： DENY=不可以 | SAMEORIGIN=同域下可以 | ALLOW-FROM uri=指定域名下可以
                     .setHeader("X-Frame-Options", "SAMEORIGIN")
-                    // 是否启用浏览器默认XSS防护： 0=禁用 | 1=启用 | 1; mode=block 启用, 并在检查到XSS攻击时，停止渲染页面
-                    .setHeader("X-XSS-Protection", "1; mode=block")
+                    // 不设置 X-XSS-Protection：该头控制的 XSS Auditor 已被 Chromium 78 / Edge 17 /
+                    // Safari 15.4 移除、Firefox 从未实现，MDN 已标记 Deprecated + Non-standard，
+                    // 且在某些页面上反而会引入 XSS 问题；OWASP 建议不设置或显式设为 0。
+                    // 真要防 XSS 请用 CSP（Content-Security-Policy）配合服务端输出编码。
                     // 禁用浏览器内容嗅探
                     .setHeader("X-Content-Type-Options", "nosniff");
         });

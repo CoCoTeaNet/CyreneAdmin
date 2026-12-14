@@ -189,7 +189,8 @@ AppFilter（过滤器：404 兜底 / 异常转 ApiResult / 在线续期 / 操作
 - `myapp.excludes` 默认放行 `/system/dashboard/index`、`/system/login`、`/system/captcha`、`/`，启动日志会逐条回显
 - 权限码来源 `StpInterfaceImpl`：超管返回 `["*"]`；其余按 `myapp.permission-cache` 决定实时查库或读 Redis 缓存
 - 角色 key：`role:super:admin` / `role:simple:admin`，查询类接口用 `SaMode.OR` 放行其一
-- 安全响应头：`X-Frame-Options: SAMEORIGIN`、`X-XSS-Protection: 1; mode=block`、`X-Content-Type-Options: nosniff`
+- 安全响应头：`X-Frame-Options: SAMEORIGIN`、`X-Content-Type-Options: nosniff`
+  （不发送 `X-XSS-Protection`：其对应的 XSS Auditor 已被主流浏览器移除，OWASP 建议移除或显式设为 `0`）
 
 ### 4. 操作日志：成功与失败各一条
 
