@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `sys_log` (
   `operator` bigint(20) DEFAULT NULL COMMENT '操作人员',
   `request_way` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '请求方式',
   `log_status` tinyint(4) DEFAULT NULL COMMENT '日志状态;0异常 1成功',
-  `log_type` tinyint(4) DEFAULT NULL COMMENT '日志类型：1登录 2操作 ',
+  `log_type` tinyint(4) DEFAULT NULL COMMENT '日志类型：1登录 2操作 3登出',
   `api_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '接口请求路径',
   `create_time` datetime NOT NULL COMMENT '创建时间',
   PRIMARY KEY (`id`),

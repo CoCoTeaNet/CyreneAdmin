@@ -19,7 +19,11 @@ public enum LogTypeEnum {
     /**
      * 操作
      */
-    OPERATION(2, "操作");
+    OPERATION(2, "操作"),
+    /**
+     * 登出
+     */
+    LOGOUT(3, "登出");
 
     final Integer code;
     final String name;
