@@ -65,35 +65,25 @@ test.describe('日志管理', () => {
     }
   });
 
-  test('8.6 删除单条日志应直接执行删除', async ({ page }) => {
+  test('8.6 不应出现单条删除按钮（日志只读）', async ({ page }) => {
     await navigateTo(page, '/admin/sys-log-manager');
     await waitForTableLoad(page, 10000);
 
-    const rows = page.locator('.el-table__body .el-table__row');
-    const lastRow = rows.last();
-    const deleteBtn = lastRow.locator('button', { hasText: /删除|Delete/i });
-
-    if (await deleteBtn.isVisible().catch(() => false)) {
-      await deleteBtn.click();
-      // Single delete uses reqSuccessFeedback (no confirmation dialog)
-      await expect(page.locator('.el-message--success').first()).toBeVisible({ timeout: 5000 });
-    }
+    await expect(page.locator('.el-table__body .el-table__row button', { hasText: /删除|Delete/i })).toHaveCount(0);
   });
 
-  test('8.7 批量删除按钮应存在', async ({ page }) => {
+  test('8.7 不应出现批量删除按钮（日志只读）', async ({ page }) => {
     await navigateTo(page, '/admin/sys-log-manager');
     await waitForTableLoad(page, 10000);
 
-    const batchDeleteBtn = page.locator('button', { hasText: /批量删除|Batch Delete/i }).first();
-    await expect(batchDeleteBtn).toBeVisible();
+    await expect(page.locator('button', { hasText: /批量删除|Batch Delete/i })).toHaveCount(0);
   });
 
-  test('8.8 表格应包含选择列', async ({ page }) => {
+  test('8.8 表格不应包含选择列（日志只读）', async ({ page }) => {
     await navigateTo(page, '/admin/sys-log-manager');
     await waitForTableLoad(page, 10000);
 
-    const checkboxes = page.locator('.el-table__header .el-checkbox');
-    await expect(checkboxes.first()).toBeVisible();
+    await expect(page.locator('.el-table__header .el-checkbox')).toHaveCount(0);
   });
 
   test('8.9 应能翻页', async ({ page }) => {
