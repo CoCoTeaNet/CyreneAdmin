@@ -261,8 +261,7 @@ AppFilter（过滤器：404 兜底 / 异常转 ApiResult / 在线续期 / 操作
 | `/dictionary/listByTree` | POST | 角色 | 字典树 |
 | `/dictionary/listByPage` | POST | 角色 | 字典分页 |
 | `/dictionary/cache` | POST | 登录 | 启用项按分类缓存 |
-| `/log/listByPage` | POST | 角色 | 操作日志分页 |
-| `/log/deleteBatch` | POST | `system:log:delete` | 批量删除日志（记日志） |
+| `/log/listByPage` | POST | 角色 | 操作日志分页（日志只读，无删除接口） |
 
 字段级细节见 [`doc-api/`](../doc-api/)。
 

@@ -1,6 +1,11 @@
 # SysLogController API 接口文档
 
-系统用户访问日志接口，提供日志查询和删除功能。
+系统用户访问日志接口，只提供日志查询。
+
+> **系统日志不可删除**：日志属于审计数据，只允许追加和查询。
+> 后端没有 `delete` / `deleteBatch` 端点，`SysLogService` 也不继承通用 CRUD 基接口；
+> 原有的 `system:log:delete` 按钮权限已在菜单种子中软删除。
+> 如确需清理历史数据，请走 DBA 直连 SQL，并自行留存审批记录。
 
 ## 基础信息
 
@@ -106,28 +111,5 @@
 
 ---
 
-### 2. 批量删除日志
-
-- **接口路径**: `POST /system/log/deleteBatch`
-- **描述**: 批量删除系统日志
-- **请求参数**:
-  - Body: List<BigInteger> 日志ID集合
-
-**请求示例**:
-```json
-[1, 2, 3]
-```
-
-- **响应参数**:
-  - `code` (Integer): 响应状态码
-  - `data` (Boolean): 操作结果，成功返回 true
-  - `message` (String): 响应消息
-
-**响应示例**:
-```json
-{
-  "code": 200,
-  "data": true,
-  "message": "success"
-}
-```
+> 原「批量删除日志」接口（`POST /system/log/deleteBatch`）已随日志只读策略移除，
+> 调用会返回 404，前端也不再提供删除按钮。

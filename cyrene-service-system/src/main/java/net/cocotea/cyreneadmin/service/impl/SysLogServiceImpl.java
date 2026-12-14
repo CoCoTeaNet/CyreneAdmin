@@ -5,11 +5,8 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.thread.ThreadUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.noear.solon.data.annotation.Tran;
-import org.springframework.transaction.annotation.Transactional;
 import net.cocotea.cyreneadmin.model.dto.SysLogAddDTO;
 import net.cocotea.cyreneadmin.model.dto.SysLogPageDTO;
-import net.cocotea.cyreneadmin.model.dto.SysLogUpdateDTO;
 import net.cocotea.cyreneadmin.model.po.SysLog;
 import net.cocotea.cyreneadmin.model.vo.SysLogVO;
 import net.cocotea.cyreneadmin.properties.AppSystemProp;
@@ -23,7 +20,6 @@ import org.sagacity.sqltoy.dao.LightDao;
 import org.sagacity.sqltoy.model.Page;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Map;
 
 @Slf4j
@@ -47,27 +43,6 @@ public class SysLogServiceImpl implements SysLogService {
             sysLog.setLogStatus(param.getLogStatus().getCode());
         }
         return lightDao.save(sysLog) != null;
-    }
-
-    @Tran
-    @Transactional
-    @Override
-    public boolean deleteBatch(List<BigInteger> idList) throws BusinessException {
-        if (idList == null || idList.isEmpty()) {
-            return false;
-        }
-
-        return lightDao.deleteByIds(SysLog.class, idList) > 0;
-    }
-
-    @Override
-    public boolean update(SysLogUpdateDTO param) throws BusinessException {
-        return false;
-    }
-
-    @Override
-    public boolean delete(BigInteger id) {
-        return lightDao.deleteByIds(SysLog.class, id) > 0;
     }
 
     @Override

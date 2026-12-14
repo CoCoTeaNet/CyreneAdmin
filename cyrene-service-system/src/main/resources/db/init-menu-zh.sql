@@ -7,6 +7,9 @@ SET NAMES utf8mb4;
 -- 清理历史遗留的 VIP/SVIP 菜单（业务已移除，保留软删除标记）
 UPDATE sys_menu SET is_deleted = 1 WHERE id IN (1255211293510893568, 1255199758382170112);
 
+-- 系统日志改为只读审计数据，「日志删除」按钮权限已移除（保留软删除标记，兼容已有库）
+UPDATE sys_menu SET is_deleted = 1 WHERE id = 9100000000000000501;
+
 -- 系统管理 (父级目录)
 INSERT IGNORE INTO sys_menu (id, menu_name, permission_code, router_path, parent_id, menu_type, is_menu, menu_status, component_path, is_external_link, icon_path, sort, create_by, create_time, update_by, update_time, is_deleted, revision) VALUES
 (1393000177613242368, '系统管理', ':sys-manager', '/sys-manager', 0, 0, 1, 0, '', 0, 'Grid', 2, 1699771308310499328, '2025-07-10 22:45:23', 1699771308310499328, '2025-12-08 12:16:31', 0, NULL);
@@ -46,5 +49,4 @@ INSERT IGNORE INTO sys_menu (id, menu_name, permission_code, router_path, parent
 (9100000000000000303, '菜单删除', 'system:menu:delete', NULL, 1699771910151151618, 2, 0, 0, NULL, 0, NULL, 3, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL),
 (9100000000000000401, '字典新增', 'system:dictionary:add', NULL, 1150464392514519040, 2, 0, 0, NULL, 0, NULL, 1, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL),
 (9100000000000000402, '字典更新', 'system:dictionary:update', NULL, 1150464392514519040, 2, 0, 0, NULL, 0, NULL, 2, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL),
-(9100000000000000403, '字典删除', 'system:dictionary:delete', NULL, 1150464392514519040, 2, 0, 0, NULL, 0, NULL, 3, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL),
-(9100000000000000501, '日志删除', 'system:log:delete', NULL, 1150484898768764928, 2, 0, 0, NULL, 0, NULL, 1, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL);
+(9100000000000000403, '字典删除', 'system:dictionary:delete', NULL, 1150464392514519040, 2, 0, 0, NULL, 0, NULL, 3, 1699771308310499328, '2025-01-01 00:00:00', NULL, NULL, 0, NULL);
