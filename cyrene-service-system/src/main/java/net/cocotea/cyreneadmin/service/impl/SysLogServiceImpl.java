@@ -47,10 +47,7 @@ public class SysLogServiceImpl implements SysLogService {
 
     @Override
     public ApiPage<SysLogVO> listByPage(SysLogPageDTO pageDTO) throws BusinessException {
-        String operator = pageDTO.getSysLog().getOperator();
-
         Map<String, Object> sysLogMap = BeanUtil.beanToMap(pageDTO.getSysLog());
-        sysLogMap.put("operator", operator);
 
         Page<SysLogVO> logVOPage = ApiPage.create(pageDTO);
         Page<SysLogVO> page = lightDao.findPage(logVOPage, "sys_log_JOIN_findList", sysLogMap, SysLogVO.class);
