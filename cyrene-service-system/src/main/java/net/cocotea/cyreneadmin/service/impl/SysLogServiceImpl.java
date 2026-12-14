@@ -84,7 +84,7 @@ public class SysLogServiceImpl implements SysLogService {
     }
 
     @Override
-    public void saveByLogType(LogTypeEnum logType, String realIp, String methodName) {
+    public void saveByLogType(LogTypeEnum logType, String realIp, String methodName, String apiPath) {
         if (!appSystemProp.getSaveLog()) {
             return;
         }
@@ -95,6 +95,7 @@ public class SysLogServiceImpl implements SysLogService {
                 .setIpAddress(realIp)
                 .setLogType(logType)
                 .setRequestWay(methodName)
+                .setApiPath(apiPath)
                 .setOperator(operator)
                 .setLogStatus(LogStatusEnum.SUCCESS);
             try {

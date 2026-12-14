@@ -19,8 +19,9 @@ public interface SysLogService extends BaseService<ApiPage<SysLogVO>, SysLogPage
      * @param logType    {@link LogTypeEnum}
      * @param realIp     请求真实IP
      * @param methodName 请求方法（GET/POST 等）
+     * @param apiPath    接口请求路径
      */
-    void saveByLogType(LogTypeEnum logType, String realIp, String methodName);
+    void saveByLogType(LogTypeEnum logType, String realIp, String methodName, String apiPath);
 
     /**
      * 错误日志保存

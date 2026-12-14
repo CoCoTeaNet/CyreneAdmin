@@ -81,7 +81,7 @@ public class SysLoginController {
         // 删除缓存
         redisService.delete(key);
         // 保存登录日志
-        sysLogService.saveByLogType(LogTypeEnum.LOGIN, IpUtils.getIp(request), request.getMethod());
+        sysLogService.saveByLogType(LogTypeEnum.LOGIN, IpUtils.getIp(request), request.getMethod(), request.getRequestURI());
         return ApiResult.ok(token);
     }
 
