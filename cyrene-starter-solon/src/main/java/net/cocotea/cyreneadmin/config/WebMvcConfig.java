@@ -6,6 +6,7 @@ import cn.dev33.satoken.dao.SaTokenDaoForRedisx;
 import cn.dev33.satoken.router.SaRouter;
 import cn.dev33.satoken.solon.integration.SaTokenInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
+import cn.hutool.core.util.StrUtil;
 import org.noear.solon.annotation.Bean;
 import org.noear.solon.annotation.Configuration;
 import org.noear.solon.annotation.Inject;
@@ -29,15 +30,22 @@ public class WebMvcConfig {
     public SaTokenInterceptor saTokenInterceptor(@Inject("${myapp.excludes}") String excludesStr) {
         SaTokenInterceptor interceptor = new SaTokenInterceptor();
 
-        String[] excludes = excludesStr.split(",");
-
         logger.info("lightDao={}",lightDao);
 
         // 指定 [拦截路由] 与 [放行路由]
         interceptor.addInclude("/**");
-        for (String url : excludes) {
-            logger.info("[saTokenInterceptor]放行接口：{}", url);
-            interceptor.addExclude(url);
+        // 与 Spring 版一致：逐个 trim 并丢弃空项。
+        // 直接用 excludesStr.split(",") 有两个坑：
+        //   1. 配置写成 "a, b" 时第二个元素是 " b"（带前导空格），Sa-Token 匹配不上，
+        //      结果就是「本该放行的接口实际没放行」；
+        //   2. 配置为空串时 split 得到 [""]，会把空字符串当成一条放行路径加进去。
+        if (StrUtil.isBlank(excludesStr)) {
+            logger.warn("[saTokenInterceptor] myapp.excludes 未配置，所有接口都需要登录");
+        } else {
+            for (String url : StrUtil.splitTrim(excludesStr, ',')) {
+                logger.info("[saTokenInterceptor]放行接口：{}", url);
+                interceptor.addExclude(url);
+            }
         }
 
         // 认证函数: 每次请求执行

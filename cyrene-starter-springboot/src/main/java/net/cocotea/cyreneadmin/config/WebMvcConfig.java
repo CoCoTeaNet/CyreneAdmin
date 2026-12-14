@@ -7,6 +7,7 @@ import cn.dev33.satoken.filter.SaServletFilter;
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.date.DatePattern;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson2.JSONWriter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.alibaba.fastjson2.support.spring6.http.converter.FastJsonHttpMessageConverter;
@@ -24,7 +25,6 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -106,14 +106,18 @@ public class WebMvcConfig implements WebMvcConfigurer {
     /**
      * 获取放行路由列表
      *
-     * @return 路由集合
+     * @return 路由集合，配置为空时返回空集合
      */
     public List<String> getExcludeList() {
-        List<String> excludes = new ArrayList<>();
-        Collections.addAll(excludes, appSystemProp.getExcludes().split(","));
-        if (excludes.isEmpty()) {
-            return Collections.emptyList();
+        String excludesStr = appSystemProp.getExcludes();
+        // 必须显式判空：空串调用 split(",") 得到的是 [""] 而不是空数组，
+        // 直接往下走会把一个空字符串当成「放行路径」传给 Sa-Token
+        if (StrUtil.isBlank(excludesStr)) {
+            log.warn("~~~~~~~~~~~ myapp.excludes 未配置，所有接口都需要登录 ~~~~~~~~~~~");
+            return List.of();
         }
+        // 逐个 trim 并丢弃空项，容忍「a, b,」这种多余空格和末尾逗号
+        List<String> excludes = StrUtil.splitTrim(excludesStr, ',');
         log.info("~~~~~~~~~~~ 放行路由 ~~~~~~~~~~~");
         excludes.forEach(log::info);
         log.info("~~~~~~~~~~~");
