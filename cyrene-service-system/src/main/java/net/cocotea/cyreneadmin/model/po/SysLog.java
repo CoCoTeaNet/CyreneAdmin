@@ -44,7 +44,7 @@ public class SysLog implements Serializable {
 	@Column(name="log_status",comment="日志状态;0异常 1成功",length=3L,type=java.sql.Types.TINYINT,nullable=true)
 	private Integer logStatus;
 
-	@Column(name="log_type",comment="日志类型：1登录 2操作 ",length=3L,type=java.sql.Types.TINYINT,nullable=true)
+	@Column(name="log_type",comment="日志类型：1登录 2操作 3登出 ",length=3L,type=java.sql.Types.TINYINT,nullable=true)
 	private Integer logType;
 
 	@Column(name="api_path",comment="接口请求路径",length=255L,type=java.sql.Types.VARCHAR,nullable=true)
