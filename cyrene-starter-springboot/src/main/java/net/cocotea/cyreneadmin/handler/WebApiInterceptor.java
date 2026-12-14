@@ -231,11 +231,11 @@ public class WebApiInterceptor implements HandlerInterceptor {
                 .setIpAddress(IpUtils.getIp(request))
                 .setRequestWay(request.getMethod())
                 .setApiPath(request.getRequestURI())
-                .setLogType(logPersistence.logType().getCode())
+                .setLogType(logPersistence.logType())
                 .setOperator(loginId)
                 // 这里恒记 SUCCESS：能走到本方法，说明既没抛未处理异常、也没被全局异常处理器打标记。
                 // 但「业务失败但未抛异常」的情况无法区分，详见 afterCompletion 的「已知局限」
-                .setLogStatus(LogStatusEnum.SUCCESS.getCode());
+                .setLogStatus(LogStatusEnum.SUCCESS);
         // 异步落库：写日志失败不应影响用户的正常请求
         ThreadUtil.execAsync(() -> sysLogService.add(sysLogAddDTO));
     }

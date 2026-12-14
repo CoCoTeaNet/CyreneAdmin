@@ -1,6 +1,7 @@
 package net.cocotea.cyreneadmin.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.thread.ThreadUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,8 +35,18 @@ public class SysLogServiceImpl implements SysLogService {
 
     @Override
     public boolean add(SysLogAddDTO param) throws BusinessException {
-        // 入参 DTO 无 sqltoy 实体元信息，落库前需转换为 PO
-        return lightDao.save(BeanUtil.toBean(param, SysLog.class)) != null;
+        // 入参 DTO 无 sqltoy 实体元信息，落库前需转换为 PO。
+        // 两个枚举字段必须排除在自动拷贝之外：DTO 里是枚举、PO 里是 TINYINT 对应的 Integer，
+        // 让 BeanUtil 自动转换会按字符串解析，这里改为下面显式取 code。
+        SysLog sysLog = BeanUtil.toBean(param, SysLog.class,
+                CopyOptions.create().setIgnoreProperties("logType", "logStatus"));
+        if (param.getLogType() != null) {
+            sysLog.setLogType(param.getLogType().getCode());
+        }
+        if (param.getLogStatus() != null) {
+            sysLog.setLogStatus(param.getLogStatus().getCode());
+        }
+        return lightDao.save(sysLog) != null;
     }
 
     @Tran
@@ -73,7 +84,7 @@ public class SysLogServiceImpl implements SysLogService {
     }
 
     @Override
-    public void saveByLogType(Integer logType, String realIp, String methodName) {
+    public void saveByLogType(LogTypeEnum logType, String realIp, String methodName) {
         if (!appSystemProp.getSaveLog()) {
             return;
         }
@@ -85,7 +96,7 @@ public class SysLogServiceImpl implements SysLogService {
                 .setLogType(logType)
                 .setRequestWay(methodName)
                 .setOperator(operator)
-                .setLogStatus(LogStatusEnum.SUCCESS.getCode());
+                .setLogStatus(LogStatusEnum.SUCCESS);
             try {
                 add(param);
             } catch (Exception e) {
@@ -104,11 +115,11 @@ public class SysLogServiceImpl implements SysLogService {
             // 未登录 / 权限不足等异常同样需要错误审计，operator 允许为空
             SysLogAddDTO param = new SysLogAddDTO()
                 .setIpAddress(realIp)
-                .setLogType(LogTypeEnum.OPERATION.getCode())
+                .setLogType(LogTypeEnum.OPERATION)
                 .setRequestWay(methodName)
                 .setApiPath(apiPath)
                 .setOperator(LoginUtils.loginId())
-                .setLogStatus(LogStatusEnum.ERROR.getCode());
+                .setLogStatus(LogStatusEnum.ERROR);
             add(param);
         } catch (Exception e) {
             // 本方法在全局异常处理器内被调用，记录日志失败不能影响统一响应
