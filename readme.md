@@ -75,7 +75,7 @@ CyreneAdmin 是一个现代化的后台管理系统，提供双框架支持（Sp
 
 ## C4 架构视图
 
-采用 [C4 模型](https://c4model.com/) 从三个层级描述系统：**系统上下文**（系统与外部的关系）、**容器**（可独立部署的单元）、**组件**（容器内部的分层）。三张图均由 Mermaid C4 语法渲染，可直接在 GitHub、GitLab、VS Code 等环境查看。
+采用 [C4 模型](https://c4model.com/) 从四个层级描述系统：**系统上下文**（系统与外部的关系）、**容器**（可独立部署的单元）、**组件**（容器内部的分层）、**部署**（每个容器实际跑在什么节点上）。四张图均由 Mermaid C4 语法渲染，可直接在 GitHub、GitLab、VS Code 等环境查看。
 
 ### 1. 系统上下文
 
@@ -91,8 +91,8 @@ C4Context
 
     Rel(user, cyrene, "登录并管理数据", "HTTP / HTTPS")
 
-    UpdateRelStyle(user, cyrene, $offsetX="0", $offsetY="20")
-    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+    UpdateRelStyle(user, cyrene, $offsetX="-60", $offsetY="-25")
+    UpdateLayoutConfig($c4ShapeInRow="90", $c4BoundaryInRow="4")
 ```
 
 ### 2. 容器视图
@@ -183,10 +183,55 @@ cyrene-starter-solon ──────┘
 
 两个 starter 之间互不依赖；`cyrene-service-system` 不含 Controller，Web 层由各 starter 各自实现。
 
+### 4. 部署视图
+
+「容器视图」只回答“有哪几个可部署单元”，「部署视图」进一步落到**每个容器实际跑在哪个节点、暴露哪个端口、挂了哪些卷、谁启动依赖谁**。下图对应仓库根目录 `docker-compose.yml` 的默认编排（单机 Docker Compose）。
+
+```mermaid
+C4Deployment
+    title CyreneAdmin 部署视图 — docker-compose.yml（单机）
+
+    Deployment_Node(host, "宿主机", "Linux / Windows，Docker Engine + Docker Compose") {
+        Deployment_Node(net, "cyrene-network", "bridge 网络，容器间按服务名互通") {
+            Deployment_Node(uiNode, "cyrene-ui", "nginx:1.31.11-alpine-slim，8080→8080") {
+                Container(nginx, "Nginx", "静态资源 + 反向代理", "托管 SPA dist，/api/ 反代到 cyrene-server:9000")
+            }
+            Deployment_Node(serverNode, "cyrene-server", "eclipse-temurin:17-jre-jammy，9000→9000，非 root 用户 cyrene") {
+                Container(server, "app.jar", "Spring Boot 3.5 或 Solon 3.10", "由 APP_STARTER 选择启动方式与 profile")
+            }
+            Deployment_Node(mysqlNode, "cyrene-mysql", "mysql:8.4.13，3306→3306") {
+                ContainerDb(mysql, "MySQL 8.4", "库 cyrene_admin，utf8mb4_unicode_ci", "首次启动执行 ddl 与种子脚本")
+            }
+            Deployment_Node(redisNode, "cyrene-redis", "redis:7.4.12-alpine，6379→6379") {
+                ContainerDb(redis, "Redis 7.4", "DB 1", "Sa-Token 会话、验证码、权限缓存、在线用户")
+            }
+        }
+    }
+
+    Rel(nginx, server, "proxy_pass /api/", "HTTP :9000")
+    Rel(server, mysql, "读写业务数据", "JDBC :3306")
+    Rel(server, redis, "RedisX", ":6379")
+
+    UpdateRelStyle(nginx, server, $offsetX="-20", $offsetY="30")
+    UpdateRelStyle(server, mysql, $offsetX="0", $offsetY="-20")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")
+```
+
+与图对应的编排细节：
+
+| 维度 | 说明 |
+| --- | --- |
+| **启动顺序** | `cyrene-mysql` 健康检查通过 → `cyrene-server` 启动并等待自身健康检查通过 → `cyrene-ui` 启动。`cyrene-redis` 只需 `service_started`，不要求 healthy |
+| **健康检查** | 后端：`curl http://127.0.0.1:9000/api/system/dashboard/index`；前端：`wget http://127.0.0.1:8080/`；MySQL：`mysqladmin ping` |
+| **持久化卷** | `mysql_data` → `/var/lib/mysql`、`redis_data` → `/data`、`files_data` → `/data/files`（头像等上传文件） |
+| **只读挂载** | `./docker/mysql/conf.d` → `/etc/mysql/conf.d:ro`（字符集配置） |
+| **初始化脚本** | MySQL 首次建库时挂载执行 `ddl.sql`、`init-data.sql`、`init-menu-zh.sql`；之后每次启动由后端 `AutoDdlExecutor` 幂等重跑（`INSERT IGNORE` / `CREATE TABLE IF NOT EXISTS`） |
+| **启动模块切换** | 构建参数 `STARTER` 与镜像 tag 跟随 `CYRENE_STARTER`（默认 `springboot`）。Spring Boot 通过 `SPRING_PROFILES_ACTIVE=docker` 读取 `application-docker.yml`；Solon 由 `entrypoint.sh` 追加 `--env=docker` 读取 `app-docker.yml` |
+| **暴露端口** | 四个端口都直接映射到宿主机（8080 / 9000 / 3306 / 6379），适合本地开发；生产应只暴露 `8080`（或由外层网关 TLS 终止），MySQL 与 Redis 不对公网开放 |
+
 ### 未覆盖的层级
 
 - **动态视图（C4Dynamic）**：登录是「验证码 → SM2 加密 → 换 token」的多步交互，建议用时序图单独维护
-- **部署视图（C4Deployment）**：编排细节已由上方容器部署表与 `docker-compose.yml` 覆盖
 - 库表结构见 [E-R 图与数据库文档](cyrene-service-system/src/main/resources/db/DATABASE.md)
 
 ## 环境要求
