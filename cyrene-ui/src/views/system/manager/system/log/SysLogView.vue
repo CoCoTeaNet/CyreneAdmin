@@ -8,7 +8,10 @@
         <el-input :placeholder="t('sysLog.operatorPlaceholder')" v-model="pageParam.searchObject.operator"/>
       </el-form-item>
       <el-form-item :label="t('sysLog.requestWay')">
-        <el-input :placeholder="t('sysLog.requestWay')" v-model="pageParam.searchObject.requestWay"/>
+        <el-select :placeholder="t('sysLog.requestWay')" clearable style="width: 200px"
+                   v-model="pageParam.searchObject.requestWay">
+          <el-option v-for="i in requestWayOptions" :key="i" :label="i" :value="i"/>
+        </el-select>
       </el-form-item>
       <el-form-item :label="t('sysLog.apiPath')">
         <el-input :placeholder="t('sysLog.apiPath')" v-model="pageParam.searchObject.apiPath"/>
@@ -72,6 +75,8 @@ const pageParam = ref<PageParam>({pageNo: 1, pageSize: 20, searchObject: {}});
 const pageVo = ref<PageVO>({pageNo: 1, pageSize: 20, total: 0, records: []});
 // 加载进度
 const loading = ref<boolean>(true);
+// 请求方式下拉选项（日志记录的是 request.getMethod() 的大写值）
+const requestWayOptions = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // 初始化数据
 onMounted(() => {

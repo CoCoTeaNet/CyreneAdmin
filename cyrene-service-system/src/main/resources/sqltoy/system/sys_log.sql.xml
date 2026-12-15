@@ -6,6 +6,7 @@
     <sql id="sys_log_findList">
         <remarks>操作日志分页列表：单表查询 sys_log，操作人账号/昵称由 VO 上的 @Translate 注解直接走 sysUserCache 缓存翻译，支持按日志编号、请求方式、接口路径、操作人模糊筛选</remarks>
         <filters>
+            
             <primary param="id" />
             <!-- 缓存反向匹配：将操作人关键字匹配为 sys_user 的 id 集合存到 operatorIds，
                  避免对 sys_user 做无法走索引的 like %关键字% 关联查询 -->
