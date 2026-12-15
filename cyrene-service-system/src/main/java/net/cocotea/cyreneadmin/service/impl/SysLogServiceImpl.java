@@ -50,7 +50,7 @@ public class SysLogServiceImpl implements SysLogService {
         Map<String, Object> sysLogMap = BeanUtil.beanToMap(pageDTO.getSysLog());
 
         Page<SysLogVO> logVOPage = ApiPage.create(pageDTO);
-        Page<SysLogVO> page = lightDao.findPage(logVOPage, "sys_log_JOIN_findList", sysLogMap, SysLogVO.class);
+        Page<SysLogVO> page = lightDao.findPage(logVOPage, "sys_log_findList", sysLogMap, SysLogVO.class);
 
         return ApiPage.rest(page);
     }

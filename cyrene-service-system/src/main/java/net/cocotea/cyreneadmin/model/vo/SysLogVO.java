@@ -4,6 +4,7 @@ import lombok.Data;
 import lombok.experimental.Accessors;
 import net.cocotea.cyreneadmin.enums.LogStatusEnum;
 import net.cocotea.cyreneadmin.enums.LogTypeEnum;
+import org.sagacity.sqltoy.config.annotation.Translate;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -32,13 +33,15 @@ public class SysLogVO implements Serializable {
     private String operator;
 
     /**
-     * 操作人名称
+     * 操作人名称；由 sqltoy 缓存翻译按 operator 从 sysUserCache 第 1 列翻译
      */
+    @Translate(cacheName = "sysUserCache", keyField = "operator", cacheIndex = 1)
     private String username;
 
     /**
-     * 操作人昵称
+     * 操作人昵称；由 sqltoy 缓存翻译按 operator 从 sysUserCache 第 2 列翻译
      */
+    @Translate(cacheName = "sysUserCache", keyField = "operator", cacheIndex = 2)
     private String nickname;
 
     /**

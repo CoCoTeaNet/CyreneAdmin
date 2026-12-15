@@ -27,6 +27,10 @@ solon.serialization.json:
 sqltoy:
   sqlResourcesDir: classpath:sqltoy
   unify-fields-handler: net.cocotea.cyreneadmin.handler.SqlToyUnifyFieldsHandler
+  # 缓存翻译配置文件（<cache-arg> 反向匹配依赖其中的 sysUserCache）
+  translateConfig: classpath:sqltoy-translate.xml
+  # 缓存翻译使用的本地缓存组件，Solon 版默认 solon（内置，无需额外依赖）
+  # cacheType: solon
   debug: false
 
 

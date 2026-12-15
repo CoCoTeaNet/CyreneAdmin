@@ -70,6 +70,10 @@ spring:
     unify-fields-handler: net.cocotea.cyreneadmin.handler.SqlToyUnifyFieldsHandler
     # 配置sql文件路径,多个用逗号分割
     sqlResourcesDir: classpath:sqltoy
+    # 缓存翻译配置文件（<cache-arg> 反向匹配依赖其中的 sysUserCache）
+    translateConfig: classpath:sqltoy-translate.xml
+    # 缓存翻译使用的本地缓存组件（Spring 版默认 ehcache，这里显式使用 caffeine）
+    cacheType: caffeine
     # 默认为false，debug模式将打印执行sql,并自动检测sql文件更新并重新加载
     debug: false
   servlet:
