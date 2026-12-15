@@ -197,7 +197,7 @@ C4Deployment
                 Container(nginx, "Nginx", "静态资源 + 反向代理", "托管 SPA dist，/api/ 反代到 cyrene-server:9000")
             }
             Deployment_Node(serverNode, "cyrene-server", "eclipse-temurin:17-jre-jammy，9000→9000，非 root 用户 cyrene") {
-                Container(server, "app.jar", "Spring Boot 3.5 或 Solon 3.10", "由 APP_STARTER 选择启动方式与 profile")
+                Container(server, "classes + lib 分层", "Spring Boot 3.5 或 Solon 3.10", "由 APP_STARTER 选择启动方式与 profile")
             }
             Deployment_Node(mysqlNode, "cyrene-mysql", "mysql:8.4.13，3306→3306") {
                 ContainerDb(mysql, "MySQL 8.4", "库 cyrene_admin，utf8mb4_unicode_ci", "首次启动执行 ddl 与种子脚本")
@@ -227,6 +227,7 @@ C4Deployment
 | **只读挂载** | `./docker/mysql/conf.d` → `/etc/mysql/conf.d:ro`（字符集配置） |
 | **初始化脚本** | MySQL 首次建库时挂载执行 `ddl.sql`、`init-data.sql`、`init-menu-zh.sql`；之后每次启动由后端 `AutoDdlExecutor` 幂等重跑（`INSERT IGNORE` / `CREATE TABLE IF NOT EXISTS`） |
 | **启动模块切换** | 构建参数 `STARTER` 与镜像 tag 跟随 `CYRENE_STARTER`（默认 `springboot`）。Spring Boot 通过 `SPRING_PROFILES_ACTIVE=docker` 读取 `application-docker.yml`；Solon 由 `entrypoint.sh` 追加 `--env=docker` 读取 `app-docker.yml` |
+| **镜像分层** | 后端镜像把 fat jar 拆成两层：`/app/lib`（第三方依赖 jar，改动少、可复用缓存）与 `/app/classes`（业务代码与配置，随发版更新）；`entrypoint.sh` 以 `java -cp /app/classes:/app/lib/*` 直接启动主类 |
 | **暴露端口** | 四个端口都直接映射到宿主机（8080 / 9000 / 3306 / 6379），适合本地开发；生产应只暴露 `8080`（或由外层网关 TLS 终止），MySQL 与 Redis 不对公网开放 |
 
 ### 未覆盖的层级

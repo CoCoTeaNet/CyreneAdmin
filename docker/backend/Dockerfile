@@ -31,13 +31,21 @@ COPY cyrene-service-system/ ./cyrene-service-system/
 COPY cyrene-starter-solon/ ./cyrene-starter-solon/
 COPY cyrene-starter-springboot/ ./cyrene-starter-springboot/
 
-# 校验取值，避免拼错模块名后 maven 报一堆无关错误
+# 校验取值，避免拼错模块名后 maven 报一堆无关错误；
+# 打包后拆出 BOOT-INF/classes（业务代码）与 BOOT-INF/lib（依赖 jar），
+# 供运行阶段分成两个独立镜像层。两个 starter 的 launcher.jar 目录结构一致，
+# 因此这里不需要依赖 Spring Boot 的 layers.idx，也不依赖 Solon 的 loader。
 RUN case "${STARTER}" in \
       springboot|solon) ;; \
       *) echo "ERROR: STARTER 只能为 springboot 或 solon，收到 '${STARTER}'" >&2; exit 1 ;; \
     esac \
  && mvn -B clean package -pl "cyrene-starter-${STARTER}" -am -DskipTests \
- && cp "cyrene-starter-${STARTER}/target/launcher.jar" /app/launcher.jar
+ && mkdir -p /app/extracted \
+ && cd /app/extracted \
+ && jar xf "/app/cyrene-starter-${STARTER}/target/launcher.jar" BOOT-INF/classes BOOT-INF/lib \
+ && mv BOOT-INF/classes ./classes \
+ && mv BOOT-INF/lib ./lib \
+ && rm -rf BOOT-INF
 
 # Stage 2: 运行时（非 root）
 # 用 Ubuntu/temurin，避免 Alpine APK 国内镜像不可用
@@ -68,7 +76,12 @@ RUN set -eux; \
 
 WORKDIR /app
 
-COPY --from=backend-builder --chown=cyrene:cyrene /app/launcher.jar /app/app.jar
+# 分层镜像：依赖层在前、应用层在后。
+#   1) /app/lib      —— 全部第三方依赖 jar，体积最大；业务代码改动时内容不变，可命中 Docker 缓存
+#   2) /app/classes  —— 本项目编译产物与 yml/xml 配置，体积很小，随每次发版变化
+# 运行期由 entrypoint.sh 用 `java -cp /app/classes:/app/lib/*` 直接启动主类。
+COPY --from=backend-builder --chown=cyrene:cyrene /app/extracted/lib /app/lib
+COPY --from=backend-builder --chown=cyrene:cyrene /app/extracted/classes /app/classes
 COPY --chown=cyrene:cyrene docker/backend/entrypoint.sh /app/entrypoint.sh
 
 # Windows 检出可能带 CRLF，去掉 ^M 避免 bad interpreter
