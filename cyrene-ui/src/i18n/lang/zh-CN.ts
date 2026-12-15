@@ -202,8 +202,10 @@ export default {
     sysLog: {
         logId: '日志编号',
         operator: '操作人员',
+        operatorPlaceholder: '操作人账号/昵称关键字',
         operationPerson: '操作人',
         apiName: '接口名称',
+        apiPath: '接口路径',
         ipAddress: 'IP地址',
         requestWay: '请求方式',
         operationStatus: '操作状态',

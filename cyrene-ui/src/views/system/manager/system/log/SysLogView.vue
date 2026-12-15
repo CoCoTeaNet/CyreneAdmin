@@ -5,7 +5,13 @@
         <el-input :placeholder="t('sysLog.logId')" v-model="pageParam.searchObject.id"/>
       </el-form-item>
       <el-form-item :label="t('sysLog.operator')">
-        <el-input :placeholder="t('sysLog.operator')" v-model="pageParam.searchObject.operator"/>
+        <el-input :placeholder="t('sysLog.operatorPlaceholder')" v-model="pageParam.searchObject.operator"/>
+      </el-form-item>
+      <el-form-item :label="t('sysLog.requestWay')">
+        <el-input :placeholder="t('sysLog.requestWay')" v-model="pageParam.searchObject.requestWay"/>
+      </el-form-item>
+      <el-form-item :label="t('sysLog.apiPath')">
+        <el-input :placeholder="t('sysLog.apiPath')" v-model="pageParam.searchObject.apiPath"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="loadTableData" :icon="Search">{{ t('common.search') }}</el-button>
