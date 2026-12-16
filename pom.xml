@@ -42,7 +42,6 @@
         <hikaricp.version>7.1.0</hikaricp.version>
         <!-- sqltoy 缓存翻译(Spring 版)使用的本地缓存组件 -->
         <caffeine.version>3.1.8</caffeine.version>
-        <caffeine.version>3.1.8</caffeine.version>
     </properties>
 
     <dependencyManagement>
@@ -247,12 +246,6 @@
                 <groupId>ch.qos.logback</groupId>
                 <artifactId>logback-classic</artifactId>
                 <version>${logback-classic.version}</version>
-            </dependency>
-            <!-- 本地缓存：sqltoy 缓存翻译（cache-arg/cache-translates）使用 -->
-            <dependency>
-                <groupId>com.github.ben-manes.caffeine</groupId>
-                <artifactId>caffeine</artifactId>
-                <version>${caffeine.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

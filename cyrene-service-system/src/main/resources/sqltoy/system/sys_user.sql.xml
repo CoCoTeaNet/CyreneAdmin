@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<sqltoy xmlns="http://www.sagframe.com/schema/sqltoy"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
+
+    <sql id="sys_user_findDisplayNameByIds">
+        <remarks>按用户 ID 批量查询展示名：数据库端直接用表达式拼接 账号@昵称，只返回 id 与展示名，避免查询整行用户数据</remarks>
+        <value>
+            <![CDATA[
+                select id, concat(coalesce(username, ''), '@', coalesce(nickname, '')) as displayName
+                from sys_user
+                where id in (:userIds)
+            ]]>
+        </value>
+    </sql>
+
+</sqltoy>

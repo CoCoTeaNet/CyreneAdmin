@@ -8,13 +8,13 @@ USE cyrene_admin;
 
 CREATE TABLE IF NOT EXISTS `sys_dictionary` (
   `id` bigint(20) NOT NULL COMMENT '字典id',
-  `parent_id` bigint(20) DEFAULT NULL COMMENT '父级id',
+  `parent_id` bigint(20) DEFAULT '0' COMMENT '父级id',
   `dictionary_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '字典名称',
   `dictionary_value` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '字典值;分类行为查找键,子项为枚举码',
   `name_en` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '英文名称',
   `tag_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '标签颜色;success/warning/danger/info/primary',
   `remark` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '备注',
-  `sort` int(11) NOT NULL COMMENT '排序号',
+  `sort` int(11) NOT NULL DEFAULT '0' COMMENT '排序号',
   `enable_status` tinyint(4) DEFAULT '1' COMMENT '启用状态;0关闭 1启用',
   `create_by` bigint(20) NOT NULL COMMENT '创建人',
   `create_time` datetime NOT NULL COMMENT '创建时间',
@@ -43,6 +43,21 @@ SET @dict_tag_type_sql := IF(@dict_tag_type_exists = 0, 'ALTER TABLE `sys_dictio
 PREPARE dict_tag_type_stmt FROM @dict_tag_type_sql;
 EXECUTE dict_tag_type_stmt;
 DEALLOCATE PREPARE dict_tag_type_stmt;
+
+-- 存量库幂等修正字典父级/排序默认值（parent_id=0 表示顶层节点）
+SET @dict_parent_default := (SELECT IFNULL(COLUMN_DEFAULT, 'NULL') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_dictionary' AND COLUMN_NAME = 'parent_id');
+SET @dict_parent_default_sql := IF(@dict_parent_default = '0', 'SELECT 1', 'ALTER TABLE `sys_dictionary` MODIFY COLUMN `parent_id` bigint(20) DEFAULT ''0'' COMMENT ''父级id''');
+PREPARE dict_parent_default_stmt FROM @dict_parent_default_sql;
+EXECUTE dict_parent_default_stmt;
+DEALLOCATE PREPARE dict_parent_default_stmt;
+
+SET @dict_sort_default := (SELECT IFNULL(COLUMN_DEFAULT, 'NULL') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_dictionary' AND COLUMN_NAME = 'sort');
+SET @dict_sort_default_sql := IF(@dict_sort_default = '0', 'SELECT 1', 'ALTER TABLE `sys_dictionary` MODIFY COLUMN `sort` int(11) NOT NULL DEFAULT ''0'' COMMENT ''排序号''');
+PREPARE dict_sort_default_stmt FROM @dict_sort_default_sql;
+EXECUTE dict_sort_default_stmt;
+DEALLOCATE PREPARE dict_sort_default_stmt;
+
+UPDATE `sys_dictionary` SET `parent_id` = 0 WHERE `parent_id` IS NULL;
 
 
 -- cyrene_admin.sys_log definition
@@ -168,6 +183,12 @@ EXECUTE cyrene_stmt;
 DEALLOCATE PREPARE cyrene_stmt;
 
 SET @cyrene_ddl = (SELECT IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'sys_user_role' AND index_name = 'idx_user_role_role_id') = 0, 'ALTER TABLE sys_user_role ADD KEY idx_user_role_role_id (role_id)', 'SELECT 1'));
+PREPARE cyrene_stmt FROM @cyrene_ddl;
+EXECUTE cyrene_stmt;
+DEALLOCATE PREPARE cyrene_stmt;
+
+-- 日志按操作人筛选走 a.operator in (:operatorIds)，补索引避免全表扫描（幂等：已存在则跳过）
+SET @cyrene_ddl = (SELECT IF((SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'sys_log' AND index_name = 'idx_sys_log_operator') = 0, 'ALTER TABLE sys_log ADD KEY idx_sys_log_operator (operator)', 'SELECT 1'));
 PREPARE cyrene_stmt FROM @cyrene_ddl;
 EXECUTE cyrene_stmt;
 DEALLOCATE PREPARE cyrene_stmt;

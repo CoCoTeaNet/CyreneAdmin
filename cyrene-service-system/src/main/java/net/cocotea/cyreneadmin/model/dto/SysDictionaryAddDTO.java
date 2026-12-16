@@ -19,9 +19,9 @@ public class SysDictionaryAddDTO implements Serializable {
 	private static final long serialVersionUID = -1767974905556894292L;
 
 	/**
-	 * 父节点主键ID
+	 * 父节点主键ID；不传默认顶层节点(0)
 	 */
-	private BigInteger parentId;
+	private BigInteger parentId = BigInteger.ZERO;
 
 	/**
 	 * 字典名称
@@ -50,9 +50,9 @@ public class SysDictionaryAddDTO implements Serializable {
 	private String remark;
 
 	/**
-	 * 序号
+	 * 序号；不传默认 0
 	 */
-	private Integer sort;
+	private Integer sort = 0;
 
 	/**
 	 * 启用状态;0关闭 1启用

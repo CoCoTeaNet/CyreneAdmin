@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sagacity
-        xmlns="https://www.sagframe.com/schema/sqltoy-translate"
-        xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="https://www.sagframe.com/schema/sqltoy-translate https://sagframe.github.io/schema/sqltoy-translate.xsd">
+<sqltoy-translate
+        xmlns="http://www.sagframe.com/schema/sqltoy-translate"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy-translate https://sagframe.github.io/schema/sqltoy-translate.xsd">
 
     <!-- 缓存翻译配置，默认按 classpath:sqltoy-translate.xml 加载 -->
     <cache-translates>
@@ -30,4 +30,4 @@
         </sql-increment-checker>
     </cache-update-checkers>
 
-</sagacity>
+</sqltoy-translate>

@@ -73,12 +73,6 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- sqltoy 缓存翻译（cache-arg 反向匹配）所需本地缓存实现 -->
-        <dependency>
-            <groupId>com.github.ben-manes.caffeine</groupId>
-            <artifactId>caffeine</artifactId>
-            <scope>runtime</scope>
-        </dependency>
     </dependencies>
 
     <build>

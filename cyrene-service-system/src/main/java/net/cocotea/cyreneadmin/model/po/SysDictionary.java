@@ -32,7 +32,7 @@ public class SysDictionary implements Serializable {
 	@Column(name="id",comment="字典id",length=19L,type=java.sql.Types.BIGINT,nullable=false)
 	private BigInteger id;
 
-	@Column(name="parent_id",comment="父级id",length=19L,type=java.sql.Types.BIGINT,nullable=true)
+	@Column(name="parent_id",comment="父级id",length=19L,defaultValue="0",type=java.sql.Types.BIGINT,nullable=true)
 	private BigInteger parentId;
 
 	@Column(name="dictionary_name",comment="字典名称",length=30L,type=java.sql.Types.VARCHAR,nullable=false)
@@ -50,7 +50,7 @@ public class SysDictionary implements Serializable {
 	@Column(name="remark",comment="备注",length=255L,type=java.sql.Types.VARCHAR,nullable=true)
 	private String remark;
 
-	@Column(name="sort",comment="排序号",length=10L,type=java.sql.Types.INTEGER,nullable=false)
+	@Column(name="sort",comment="排序号",length=10L,defaultValue="0",type=java.sql.Types.INTEGER,nullable=false)
 	private Integer sort;
 
 	@Column(name="enable_status",comment="启用状态;0关闭 1启用",length=3L,defaultValue="1",type=java.sql.Types.TINYINT,nullable=true)
@@ -83,4 +83,16 @@ public class SysDictionary implements Serializable {
 		this.id=id;
 	}
 /*---end-auto-generate-don't-update-this-area--*/
+
+	/**
+	 * 顶层节点（虚拟根）的父级 id 哨兵值，与 TreeUtil.build(..., ROOT_PARENT_ID) 及数据库 parent_id 默认值保持一致
+	 */
+	public static final BigInteger ROOT_PARENT_ID = BigInteger.ZERO;
+
+	/**
+	 * 是否为顶层节点
+	 */
+	public boolean isRoot() {
+		return parentId == null || ROOT_PARENT_ID.equals(parentId);
+	}
 }
