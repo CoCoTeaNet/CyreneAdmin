@@ -24,7 +24,10 @@ public class AppSystemProp {
     private String passwordSalt;
 
     /**
-     * 是否开启权限缓存: true开启，false关闭
+     * 是否开启权限/角色缓存: true开启，false关闭
+     * <p>
+     * 开启后 {@code @SaCheckPermission} 走 {@code USER_PERMISSION_<userId>}、
+     * {@code @SaCheckRole} 走 {@code USER_ROLE_<userId>} 两份 Redis 缓存（TTL 24 小时）。
      */
     private Boolean permissionCache;
 

@@ -1,0 +1,16 @@
+# 构建上下文排除项，避免把本地产物与依赖打进 context
+.git
+.github
+.idea
+.vscode
+**/target
+**/node_modules
+cyrene-ui/dist
+e2e
+doc-img
+doc-api
+*.md
+!readme.md
+docker-compose*.yml
+files
+data

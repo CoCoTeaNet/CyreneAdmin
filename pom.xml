@@ -20,21 +20,28 @@
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <utf-8>UTF-8</utf-8>
-        <!-- 插件版本 -->
+        <!-- 构建插件版本 -->
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <!-- 依赖版本 -->
         <lombok.version>1.18.48</lombok.version>
-        <!-- 外部框架版本 -->
-        <sqltoy.version>6.0.9</sqltoy.version>
+        <sqltoy.version>6.0.18</sqltoy.version>
+        <solon.version>3.10.7</solon.version>
+        <springboot.version>3.5.16</springboot.version>
+        <spring.version>6.2.19</spring.version>
         <sa-token.version>1.46.0</sa-token.version>
-        <mysql-connector.version>9.7.0</mysql-connector.version>
+        <mysql-connector.version>26.10.0</mysql-connector.version>
         <fastjson2.version>2.0.65</fastjson2.version>
         <hutool.version>5.8.47</hutool.version>
         <oshi.version>7.6.1</oshi.version>
-        <bcprov.version>1.86</bcprov.version>
+        <bcprov.version>1.87</bcprov.version>
         <redisx.version>1.8.6</redisx.version>
-        <logback-classic.version>1.6.4</logback-classic.version>
-        <hibernate-validator.version>9.1.4.Final</hibernate-validator.version>
+        <logback-classic.version>1.6.6</logback-classic.version>
+        <hibernate-validator.version>9.1.5.Final</hibernate-validator.version>
         <hikaricp.version>7.1.0</hikaricp.version>
+        <!-- sqltoy 缓存翻译(Spring 版)使用的本地缓存组件 -->
+        <caffeine.version>3.1.8</caffeine.version>
     </properties>
 
     <dependencyManagement>
@@ -43,6 +50,11 @@
             <dependency>
                 <groupId>net.cocotea</groupId>
                 <artifactId>cyrene-starter-solon</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.cocotea</groupId>
+                <artifactId>cyrene-starter-springboot</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -76,6 +88,85 @@
                 <artifactId>sagacity-sqltoy</artifactId>
                 <version>${sqltoy.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.sagframe</groupId>
+                <artifactId>sagacity-sqltoy-solon-plugin</artifactId>
+                <version>${sqltoy.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sagframe</groupId>
+                <artifactId>sagacity-sqltoy-spring-starter</artifactId>
+                <version>${sqltoy.version}</version>
+            </dependency>
+
+            <!-- Solon（业务模块 provided 注解依赖与 starter 共用版本） -->
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-data</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-web</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-security-validation</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>sa-token-solon-plugin</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-serialization-fastjson2</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.noear</groupId>
+                <artifactId>solon-config-banner</artifactId>
+                <version>${solon.version}</version>
+            </dependency>
+
+            <!-- Spring Framework / Boot（与 springboot.version 对齐） -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-tx</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-jdbc</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-context-support</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-autoconfigure</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-web</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-validation</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
 
             <!-- sa-token整合redis (使用jdk默认序列化方式) -->
             <dependency>
@@ -92,6 +183,16 @@
                 <groupId>cn.dev33</groupId>
                 <artifactId>sa-token-core</artifactId>
                 <version>${sa-token.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2-extension-spring6</artifactId>
+                <version>${fastjson2.version}</version>
             </dependency>
             <!-- mysql连接器 -->
             <dependency>
@@ -128,6 +229,12 @@
                 <artifactId>bcprov-jdk15to18</artifactId>
                 <version>${bcprov.version}</version>
             </dependency>
+            <!-- sqltoy 缓存翻译(Spring 版)本地缓存 -->
+            <dependency>
+                <groupId>com.github.ben-manes.caffeine</groupId>
+                <artifactId>caffeine</artifactId>
+                <version>${caffeine.version}</version>
+            </dependency>
             <!-- redis -->
             <dependency>
                 <groupId>org.noear</groupId>
@@ -142,5 +249,38 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <source>${maven.compiler.source}</source>
+                        <target>${maven.compiler.target}</target>
+                        <encoding>${project.build.sourceEncoding}</encoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.noear</groupId>
+                    <artifactId>solon-maven-plugin</artifactId>
+                    <version>${solon.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${springboot.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

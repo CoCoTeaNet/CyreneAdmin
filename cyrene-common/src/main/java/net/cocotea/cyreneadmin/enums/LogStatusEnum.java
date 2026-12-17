@@ -15,8 +15,12 @@ public enum LogStatusEnum {
     /**
      * 0异常 1成功
      */
-    ERROR(0),
-    SUCCESS(1);
+    ERROR(0, "异常"),
+    /**
+     * 成功
+     */
+    SUCCESS(1, "成功");
 
     final Integer code;
+    final String name;
 }

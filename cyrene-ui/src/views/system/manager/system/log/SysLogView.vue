@@ -5,7 +5,16 @@
         <el-input :placeholder="t('sysLog.logId')" v-model="pageParam.searchObject.id"/>
       </el-form-item>
       <el-form-item :label="t('sysLog.operator')">
-        <el-input :placeholder="t('sysLog.operator')" v-model="pageParam.searchObject.operator"/>
+        <el-input :placeholder="t('sysLog.operatorPlaceholder')" v-model="pageParam.searchObject.operator"/>
+      </el-form-item>
+      <el-form-item :label="t('sysLog.requestWay')">
+        <el-select :placeholder="t('sysLog.requestWay')" clearable style="width: 200px"
+                   v-model="pageParam.searchObject.requestWay">
+          <el-option v-for="i in requestWayOptions" :key="i" :label="i" :value="i"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item :label="t('sysLog.apiPath')">
+        <el-input :placeholder="t('sysLog.apiPath')" v-model="pageParam.searchObject.apiPath"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="loadTableData" :icon="Search">{{ t('common.search') }}</el-button>
@@ -13,13 +22,8 @@
       </el-form-item>
     </template>
 
-    <template #operate>
-      <el-button v-if="userStore.hasPermission('system:log:delete')" type="danger" @click="onBatchDelete" :icon="DeleteFilled">{{ t('dictionary.batchDelete') }}</el-button>
-    </template>
-
     <template #default>
-      <el-table v-loading="loading" :data="pageVo.records" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55"/>
+      <el-table v-loading="loading" :data="pageVo.records">
         <el-table-column prop="id" :label="t('sysLog.logId')" width="200"/>
         <el-table-column prop="operator" :label="t('sysLog.operationPerson')" show-overflow-tooltip>
           <template #default="scope">
@@ -42,14 +46,6 @@
           </template>
         </el-table-column>
         <el-table-column prop="createTime" :label="t('sysLog.operationTime')" width="200"/>
-
-        <el-table-column fixed="right" :label="t('dictionary.operation')" width="80">
-          <template #default="scope">
-            <el-button v-if="userStore.hasPermission('system:log:delete')" size="small" type="danger" plain @click="onDelete(scope.row.id)" :icon="DeleteFilled">
-              {{ t('common.delete') }}
-            </el-button>
-          </template>
-        </el-table-column>
       </el-table>
     </template>
 
@@ -63,18 +59,15 @@
 
 <script setup lang="ts">
 import {nextTick, onMounted, ref} from "vue";
-import {reqCommonFeedback, reqSuccessFeedback} from "@/api/ApiFeedback";
+import {reqCommonFeedback} from "@/api/ApiFeedback";
 import operationLogApi from "@/api/system/sys-log-api";
 import TableManage from "@/components/container/TableManage.vue";
-import {ElMessage, ElMessageBox} from "element-plus";
-import {DeleteFilled, Refresh, Search} from "@element-plus/icons-vue";
+import {Refresh, Search} from "@element-plus/icons-vue";
 import {useI18n} from "vue-i18n";
 import {useDictionaryStore} from "@/stores/dictionary";
-import {useUserStore} from "@/stores/user.ts";
 
 const {t} = useI18n();
 const dictionaryStore = useDictionaryStore();
-const userStore = useUserStore();
 
 // 分页参数
 const pageParam = ref<PageParam>({pageNo: 1, pageSize: 20, searchObject: {}});
@@ -82,7 +75,8 @@ const pageParam = ref<PageParam>({pageNo: 1, pageSize: 20, searchObject: {}});
 const pageVo = ref<PageVO>({pageNo: 1, pageSize: 20, total: 0, records: []});
 // 加载进度
 const loading = ref<boolean>(true);
-const multipleSelection = ref<any[]>([]);
+// 请求方式下拉选项（日志记录的是 request.getMethod() 的大写值）
+const requestWayOptions = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'];
 
 // 初始化数据
 onMounted(() => {
@@ -92,12 +86,6 @@ onMounted(() => {
 
 const onReset = (): void => {
   pageParam.value.searchObject = {};
-}
-
-const onDelete = (id: string) => {
-  reqSuccessFeedback(operationLogApi.deleteBatch([id]), t('common.deleteSuccess'), () => {
-    loadTableData();
-  });
 }
 
 const loadTableData = () => {
@@ -114,22 +102,6 @@ const loadTableData = () => {
   });
 }
 
-const onBatchDelete = () => {
-  let ids: string[] = [];
-  multipleSelection.value.map((item) => ids.push(item.id));
-  ElMessageBox.confirm(t('sysLog.confirmDeleteSelected'), t('common.tip'), {
-        confirmButtonText: t('common.confirm'),
-        cancelButtonText: t('common.cancel'),
-        type: 'warning',
-      }
-  ).then(() => {
-    reqCommonFeedback(operationLogApi.deleteBatch(ids), () => {
-      ElMessage({type: 'success', message: t('common.deleteSuccess')});
-      loadTableData();
-    });
-  });
-}
-
 const onPageChange = (currentPage: number) => {
   pageParam.value.pageNo = currentPage;
   nextTick(() => loadTableData());
@@ -138,10 +110,6 @@ const onPageChange = (currentPage: number) => {
 const onSizeChange = (size: number) => {
   pageParam.value.pageSize = size;
   nextTick(() => loadTableData());
-}
-
-const handleSelectionChange = (arr: any) => {
-  multipleSelection.value = arr;
 }
 </script>
 

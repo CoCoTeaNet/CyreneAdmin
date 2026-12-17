@@ -73,6 +73,7 @@ public class SysUserController {
      * @param updateDTO {@link SysUserUpdateDTO}
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:user:update")
     @PostMapping("/update")
     public ApiResult<Boolean> update(@Valid @RequestBody SysUserUpdateDTO updateDTO) throws BusinessException {
@@ -100,6 +101,7 @@ public class SysUserController {
      * @param idList 用户ID集合
      * @return 成功返回TRUE
      */
+    @LogPersistence
     @SaCheckPermission("system:user:delete")
     @PostMapping("/deleteBatch")
     public ApiResult<Boolean> deleteBatch(@RequestBody List<BigInteger> idList) throws BusinessException {

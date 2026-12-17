@@ -12,9 +12,19 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum MenuTypeEnum {
-    DIRECTORY(0),
-    MENU(1),
-    BUTTON(2);
+    /**
+     * 目录
+     */
+    DIRECTORY(0, "目录"),
+    /**
+     * 菜单
+     */
+    MENU(1, "菜单"),
+    /**
+     * 按钮
+     */
+    BUTTON(2, "按钮");
 
     final Integer code;
+    final String name;
 }

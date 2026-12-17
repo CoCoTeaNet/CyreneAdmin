@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sqltoy-translate
+        xmlns="http://www.sagframe.com/schema/sqltoy-translate"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy-translate https://sagframe.github.io/schema/sqltoy-translate.xsd">
+
+    <!-- 缓存翻译配置，默认按 classpath:sqltoy-translate.xml 加载 -->
+    <cache-translates>
+        <!-- 用户缓存：第 0 列 id 为 key，第 1/2 列 username/nickname 供 @Translate 正向翻译与 cache-arg 反向匹配 -->
+        <sql-translate cache="sysUserCache" keep-alive="3600">
+            <sql>
+                <![CDATA[
+                    select id, username, nickname
+                    from sys_user
+                ]]>
+            </sql>
+        </sql-translate>
+    </cache-translates>
+
+    <!-- sys_user 的账号/昵称变化后 60 秒内增量刷新缓存，避免日志筛选命中旧数据 -->
+    <cache-update-checkers>
+        <sql-increment-checker cache="sysUserCache" check-frequency="60">
+            <sql>
+                <![CDATA[
+                    select id, username, nickname
+                    from sys_user
+                    where update_time >= :lastUpdateTime
+                ]]>
+            </sql>
+        </sql-increment-checker>
+    </cache-update-checkers>
+
+</sqltoy-translate>

@@ -1,6 +1,5 @@
 package net.cocotea.cyreneadmin.controller;
 
-import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.dev33.satoken.annotation.SaCheckRole;
 import cn.dev33.satoken.annotation.SaMode;
 import net.cocotea.cyreneadmin.model.dto.SysLogPageDTO;
@@ -13,11 +12,11 @@ import org.noear.solon.annotation.*;
 import org.noear.solon.validation.annotation.Valid;
 import org.noear.solon.validation.annotation.Validated;
 
-import java.math.BigInteger;
-import java.util.List;
-
 /**
  * 系统用户访问日志接口
+ * <p>
+ * 只提供查询。系统日志属于审计数据，不允许通过接口修改或删除，
+ * 因此这里没有 delete / deleteBatch 端点，{@code SysLogService} 也不继承通用 CRUD 基接口。
  *
  * @author CoCoTea
  * @version v2.0.0
@@ -41,18 +40,5 @@ public class SysLogController {
     public ApiResult<ApiPage<SysLogVO>> pageApiResult(@Validated @Body SysLogPageDTO sysLogPageDTO) throws BusinessException {
         ApiPage<SysLogVO> p = sysLogService.listByPage(sysLogPageDTO);
         return ApiResult.ok(p);
-    }
-
-    /**
-     * 批量删除
-     *
-     * @param ids 日志ID集合
-     * @return 成功返回TRUE
-     */
-    @SaCheckPermission("system:log:delete")
-    @Post @Mapping("/deleteBatch")
-    public ApiResult<Boolean> deleteBatch(@Body List<BigInteger> ids) throws BusinessException {
-        boolean b = sysLogService.deleteBatch(ids);
-        return ApiResult.ok(b);
     }
 }

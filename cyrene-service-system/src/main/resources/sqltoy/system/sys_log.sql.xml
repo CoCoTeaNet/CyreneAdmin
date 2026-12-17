@@ -3,19 +3,29 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
 
-    <sql id="sys_log_JOIN_findList">
+    <sql id="sys_log_findList">
+        <remarks>操作日志分页列表：单表查询 sys_log，操作人账号/昵称由 VO 上的 @Translate 注解直接走 sysUserCache 缓存翻译，支持按日志编号、请求方式、接口路径、操作人模糊筛选</remarks>
+        <filters>
+            <primary param="id" />
+            <!-- 空串按未传处理，否则空关键字会命中缓存中前 500 个用户 -->
+            <blank params="operator"/>
+            <!-- 缓存反向匹配：将操作人关键字匹配为 sys_user 的 id 集合存到 operatorIds，
+                 避免对 sys_user 做无法走索引的 like %关键字% 关联查询；
+                 unmatched-return-self=false：未匹配到任何用户时结果为 [null]，渲染成 in (null) 恒 0 行 -->
+            <cache-arg param="operator" cache-name="sysUserCache" cache-key-index="0"
+                       cache-mapping-indexes="1,2" alias-name="operatorIds"
+                       prior-match-equal="true" unmatched-return-self="false"/>
+        </filters>
         <value>
             <![CDATA[
                 select
-                    a.id, a.ip_address, a.request_way, a.log_status, a.log_type, a.api_path, a.create_time,
-                    b. username, b.nickname
+                    a.id, a.operator, a.ip_address, a.request_way, a.log_status, a.log_type, a.api_path, a.create_time
                 from sys_log a
-                left join sys_user b on (a.operator = b.id)
                 where 1=1
                 #[and a.id = :id]
                 #[and a.request_way = :requestWay]
                 #[and a.api_path = :apiPath]
-                #[and (b.username like :operator or b.nickname like :operator)]
+                #[and a.operator in (:operatorIds)]
                 order by a.id desc
             ]]>
         </value>

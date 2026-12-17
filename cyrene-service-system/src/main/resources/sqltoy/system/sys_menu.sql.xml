@@ -4,6 +4,7 @@
         xsi:schemaLocation="http://www.sagframe.com/schema/sqltoy http://www.sagframe.com/schema/sqltoy/sqltoy.xsd">
 
     <sql id="sys_menu_findUserMenu">
+        <remarks>按用户 ID 批量查询可见菜单：用户→角色→角色菜单→菜单四表关联，仅保留未删除角色、is_menu=1、未删除且显示状态的菜单，按 sort 升序</remarks>
         <value>
             <![CDATA[
             select distinct a.user_id, c.menu_id as id,

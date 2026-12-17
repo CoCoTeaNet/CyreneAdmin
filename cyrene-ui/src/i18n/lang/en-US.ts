@@ -202,8 +202,10 @@ export default {
     sysLog: {
         logId: 'Log ID',
         operator: 'Operator',
+        operatorPlaceholder: 'Username / nickname keyword',
         operationPerson: 'Operator',
         apiName: 'API Name',
+        apiPath: 'API Path',
         ipAddress: 'IP Address',
         requestWay: 'Method',
         operationStatus: 'Status',

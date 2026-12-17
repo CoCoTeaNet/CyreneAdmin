@@ -1,25 +1,47 @@
-version: '3.8'
-
 services:
-  cyrene-admin:
+  # 后端 API（Spring Boot 或 Solon，由 CYRENE_STARTER 决定）
+  cyrene-server:
     build:
       context: .
-      dockerfile: Dockerfile
-    image: cocotea/cyrene-admin:latest
-    container_name: cyrene-admin
+      dockerfile: docker/backend/Dockerfile
+      args:
+        STARTER: ${CYRENE_STARTER:-springboot}
+    # 镜像 tag 跟随启动模块，避免 solon / springboot 互相覆盖
+    image: cocotea/cyrene-server:${CYRENE_STARTER:-springboot}
+    container_name: cyrene-server
     ports:
-      - "8080:80"    # Frontend
-      - "9000:9000"  # Backend API
+      - "9000:9000"  # 后端 API
     depends_on:
-      - mysql
-      - redis
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     environment:
+      # 仅 Spring Boot 读取；Solon 由 entrypoint 传 --env=docker
       - SPRING_PROFILES_ACTIVE=docker
+    volumes:
+      # 上传文件（头像等）持久化 /data/files，容器重建不丢
+      - files_data:/data/files
+    networks:
+      - cyrene-network
+
+  # 前端（Nginx 静态资源 + /api 反向代理到 cyrene-server）
+  cyrene-ui:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    image: cocotea/cyrene-ui:latest
+    container_name: cyrene-ui
+    ports:
+      - "8080:8080"  # 前端入口
+    depends_on:
+      cyrene-server:
+        condition: service_healthy
     networks:
       - cyrene-network
 
   mysql:
-    image: mysql:8.0.45
+    image: mysql:8.4.13
     container_name: cyrene-mysql
     ports:
       - "3306:3306"
@@ -29,20 +51,26 @@ services:
       MYSQL_USER: tester
       MYSQL_PASSWORD: tester
     volumes:
-      - D:/AppData/docker/mysql_data:/var/lib/mysql
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/conf.d:/etc/mysql/conf.d:ro
       - ./cyrene-service-system/src/main/resources/db/ddl.sql:/docker-entrypoint-initdb.d/01_ddl.sql
       - ./cyrene-service-system/src/main/resources/db/init-data.sql:/docker-entrypoint-initdb.d/02_init-data.sql
       - ./cyrene-service-system/src/main/resources/db/init-menu-zh.sql:/docker-entrypoint-initdb.d/03_init-menu.sql
     networks:
       - cyrene-network
+    # MySQL 8.3+ 已移除 character-set-client-handshake，仅保留服务端字符集
     command: >
-      --default-authentication-plugin=mysql_native_password
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_unicode_ci
-      --init-connect='SET NAMES utf8mb4'
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     container_name: cyrene-redis
     ports:
       - "6379:6379"
@@ -54,6 +82,7 @@ services:
 volumes:
   mysql_data:
   redis_data:
+  files_data:
 
 networks:
   cyrene-network:

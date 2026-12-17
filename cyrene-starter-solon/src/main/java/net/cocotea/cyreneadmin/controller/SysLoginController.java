@@ -80,7 +80,7 @@ public class SysLoginController {
         // 删除缓存
         redisService.delete(key);
         // 保存登录日志
-        sysLogService.saveByLogType(LogTypeEnum.LOGIN.getCode(), context.realIp(), context.method());
+        sysLogService.saveByLogType(LogTypeEnum.LOGIN, context.realIp(), context.method(), context.path());
         return ApiResult.ok(token);
     }
 
@@ -91,10 +91,15 @@ public class SysLoginController {
      */
     @Post
     @Mapping("/logout")
-    public ApiResult<?> logout() {
-        // 删除权限缓存
+    public ApiResult<?> logout(Context context) {
+        // 删除权限与角色缓存
         redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, StpUtil.getLoginId()));
+        redisService.delete(String.format(RedisKeyConst.USER_ROLE, StpUtil.getLoginId()));
         redisService.delete(String.format(RedisKeyConst.ONLINE_USER, StpUtil.getLoginId()));
+        // 保存登出日志：必须放在 StpUtil.logout() 之前。
+        // saveByLogType 是在当前请求线程里通过 Sa-Token 上下文解析操作人的，
+        // 一旦先执行 logout，上下文里的登录态就没了，operator 会写成 null。
+        sysLogService.saveByLogType(LogTypeEnum.LOGOUT, context.realIp(), context.method(), context.path());
         StpUtil.logout();
         return ApiResult.ok();
     }

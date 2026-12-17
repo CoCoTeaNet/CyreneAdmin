@@ -84,8 +84,8 @@ public class SysUserServiceImpl implements SysUserService {
         checkAssignableRoles(null, id);
         // 假删除，用户关联的数据不必操作
         SysUser sysUser = new SysUser().setId(id).setIsDeleted(IsEnum.Y.getCode());
-        // 删除后权限缓存立即失效，避免残留会话继续使用旧权限
-        redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, id));
+        // 删除后权限与角色缓存立即失效，避免残留会话继续使用旧数据
+        clearUserCache(id);
         boolean result = lightDao.update(sysUser) > 0;
         // 删除后强制下线，已建立的会话不能继续使用
         if (result) {
@@ -100,8 +100,8 @@ public class SysUserServiceImpl implements SysUserService {
     public boolean update(SysUserUpdateDTO updateDTO) {
         checkAssignableRoles(updateDTO.getRoleIds(), updateDTO.getId());
         SysUser existUser = LambdaQuery.create(SysUser.class).bind(lightDao)
-                .eq(true, SysUser::getUsername, updateDTO.getUsername())
-                .ne(true, SysUser::getId, updateDTO.getId())
+                .eq(SysUser::getUsername, updateDTO.getUsername())
+                .ne(SysUser::getId, updateDTO.getId())
                 .getOne();
         if (existUser != null) {
             throw new BusinessException("已存在该用户名");
@@ -117,8 +117,8 @@ public class SysUserServiceImpl implements SysUserService {
                 SysUserRole sysUserRole = new SysUserRole().setUserId(updateDTO.getId()).setRoleId(roleId);
                 lightDao.save(sysUserRole);
             }
-            // 角色变化后清理该用户权限缓存
-            redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, updateDTO.getId()));
+            // 角色变化后清理该用户的权限与角色缓存
+            clearUserCache(updateDTO.getId());
         }
         // 更新密码
         if (StringUtil.isNotBlank(updateDTO.getPassword())) {
@@ -382,6 +382,20 @@ public class SysUserServiceImpl implements SysUserService {
         return lightDao.find("sys_role_findUserRole", params, SysUserRoleVO.class)
                 .stream()
                 .collect(groupingBy(SysUserRole::getUserId));
+    }
+
+    /**
+     * 清理用户的权限与角色缓存
+     * <p>
+     * 用户角色变化、账号停用/删除后都必须调用：开了 {@code myapp.permission-cache} 时，
+     * 两份缓存任一残留都会让旧权限继续生效。
+     *
+     * @param userId 用户id
+     */
+    private void clearUserCache(BigInteger userId) {
+        redisService.delete(String.format(RedisKeyConst.USER_PERMISSION, userId));
+        // 角色缓存的 key 由 SysRoleService 统一维护，避免两处各写一份 key 格式
+        roleService.clearUserRoleCache(userId);
     }
 
 }

@@ -13,6 +13,7 @@ import net.cocotea.cyreneadmin.model.dto.SysDictionaryUpdateDTO;
 import net.cocotea.cyreneadmin.model.vo.SysDictionaryVO;
 import net.cocotea.cyreneadmin.service.SysDictionaryService;
 import net.cocotea.cyreneadmin.model.ApiPage;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
 import org.noear.solon.annotation.*;
@@ -43,6 +44,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @Mapping("/add")
     @Post
     @SaCheckPermission("system:dictionary:add")
@@ -58,6 +60,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @Mapping("/deleteBatch")
     @Post
     @SaCheckPermission("system:dictionary:delete")
@@ -73,6 +76,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @Mapping("/update")
     @Post
     @SaCheckPermission("system:dictionary:update")

@@ -316,4 +316,14 @@ test.describe('API 接口测试', () => {
       data: [childId, parentId],
     });
   });
+
+  test('10.23 日志删除接口应已下线（日志只读）', async ({ request }) => {
+    const token = await apiLoginRequest(request, TEST_USER.username, TEST_USER.password);
+    const response = await request.post(`${API_URL}/system/log/deleteBatch`, {
+      headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+      data: ['1'],
+    });
+    // 接口已移除：既不能返回 2xx，也不应返回 code=200 的业务成功
+    expect(response.ok()).toBeFalsy();
+  });
 });

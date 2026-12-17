@@ -6,8 +6,4 @@ package net.cocotea.cyreneadmin.constant;
  * @author CoCoTea
  * @version v2.0.0
  */
-public class NotifyConst {
-
-
-
-}
+public class NotifyConst {}

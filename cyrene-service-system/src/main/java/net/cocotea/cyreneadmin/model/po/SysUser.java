@@ -9,6 +9,7 @@ import org.sagacity.sqltoy.config.annotation.Column;
 import org.sagacity.sqltoy.config.annotation.Entity;
 import org.sagacity.sqltoy.config.annotation.Id;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -22,11 +23,9 @@ import java.time.LocalDateTime;
 @Accessors(chain = true)
 @Entity(tableName="sys_user",comment="系统用户表",pk_constraint="PRIMARY")
 public class SysUser implements Serializable {
-	
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 5406377277097985731L;
+
+	@Serial
+    private static final long serialVersionUID = 5406377277097985731L;
 /*---begin-auto-generate-don't-update-this-area--*/	
 
 	@Id(strategy="generator",generator="org.sagacity.sqltoy.plugins.id.impl.SnowflakeIdGenerator")

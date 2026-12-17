@@ -91,7 +91,7 @@ public class AppFilter implements Filter {
                 result = ApiResult.error(ApiResultEnum.ERROR.getDesc());
             }
 
-            saveSystemLog(ctx, LogStatusEnum.ERROR.getCode());
+            saveSystemLog(ctx, LogStatusEnum.ERROR);
             ctx.render(result);
         }
         //5.获得接口响应时长
@@ -99,14 +99,14 @@ public class AppFilter implements Filter {
         log.info("用时：{}ms", times);
         // 失败请求已在上方写入错误日志，避免同一请求重复记录成功日志
         if (!failed) {
-            saveSystemLog(ctx, LogStatusEnum.SUCCESS.getCode());
+            saveSystemLog(ctx, LogStatusEnum.SUCCESS);
         }
     }
 
     /**
      * 保存用户请求日志
      */
-    private void saveSystemLog(Context ctx, int logStatus) {
+    private void saveSystemLog(Context ctx, LogStatusEnum logStatus) {
         log.info("saveLog >>>>> 请求IP：{},请求地址：{},请求方式：{}", ctx.realIp(), ctx.path(), ctx.method());
 
         if (!appSystemProp.getSaveLog()) {
@@ -124,7 +124,7 @@ public class AppFilter implements Filter {
             log.debug("saveSystemLog >>>>> LogPersistence is null");
             return;
         }
-        if (logPersistence.logType() != LogTypeEnum.OPERATION.getCode()) {
+        if (logPersistence.logType() != LogTypeEnum.OPERATION) {
             log.warn("saveSystemLog >>>>> is not LogTypeEnum.OPERATION");
             return;
         }

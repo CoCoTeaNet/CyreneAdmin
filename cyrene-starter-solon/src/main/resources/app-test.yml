@@ -27,12 +27,15 @@ solon.serialization.json:
 sqltoy:
   sqlResourcesDir: classpath:sqltoy
   unify-fields-handler: net.cocotea.cyreneadmin.handler.SqlToyUnifyFieldsHandler
+  # 缓存翻译配置文件（<cache-arg> 反向匹配与 VO @Translate 依赖其中的 sysUserCache）
+  translateConfig: classpath:sqltoy-translate.xml
   debug: true
 
 
 myapp:
   password: 'Cyr3ne@2024!T3st'
   password-salt: Admin@salt
+  # 开启权限/角色缓存
   permission-cache: false
   save-log: true
   # 测试库由 docker entrypoint 初始化，关闭 auto-ddl 避免干扰
@@ -41,10 +44,8 @@ myapp:
     scripts: classpath:db/ddl.sql,classpath:db/init-data-test.sql,classpath:db/init-menu-zh.sql
   excludes: /system/dashboard/index,/system/login,/system/captcha,/
   file:
-    default-path: /tmp/cyrene-files/default/
     avatar: /tmp/cyrene-files/avatar/
     support-filetype: pdf,doc,docx,ppt,txt,md,xlsx,xlx,jpg,png
-    media-filetype: mp4,avi,mpg,mpeg,wmv,flv,swf,mov,mkv
   db1:
     schema: cyrene_admin
     jdbcUrl: jdbc:mysql://127.0.0.1:13306/cyrene_admin?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&tinyInt1isBit=false

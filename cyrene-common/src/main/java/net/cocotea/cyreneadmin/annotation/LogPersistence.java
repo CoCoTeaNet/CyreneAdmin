@@ -1,5 +1,7 @@
 package net.cocotea.cyreneadmin.annotation;
 
+import net.cocotea.cyreneadmin.enums.LogTypeEnum;
+
 import java.lang.annotation.*;
 
 /**
@@ -14,9 +16,9 @@ import java.lang.annotation.*;
 public @interface LogPersistence {
 
     /**
-     * 日志类型：1登录 2操作
+     * 日志类型，见 {@link LogTypeEnum}
      */
-    int logType() default 2;
+    LogTypeEnum logType() default LogTypeEnum.OPERATION;
 
     /**
      * 描述信息

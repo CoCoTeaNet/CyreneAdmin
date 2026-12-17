@@ -16,6 +16,7 @@ import net.cocotea.cyreneadmin.service.SysDictionaryService;
 import net.cocotea.cyreneadmin.model.ApiPage;
 import net.cocotea.cyreneadmin.model.ApiResult;
 import net.cocotea.cyreneadmin.model.BusinessException;
+import net.cocotea.cyreneadmin.annotation.LogPersistence;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,6 +45,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @PostMapping("/add")
     @SaCheckPermission("system:dictionary:add")
     public ApiResult<Boolean> add(@Valid @RequestBody SysDictionaryAddDTO dictionaryAddDTO) throws BusinessException {
@@ -58,6 +60,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @PostMapping("/deleteBatch")
     @SaCheckPermission("system:dictionary:delete")
     public ApiResult<Boolean> deleteBatch(@Valid @RequestBody List<BigInteger> list) throws BusinessException {
@@ -72,6 +75,7 @@ public class SysDictionaryController {
      * @return 成功返回true
      * @throws BusinessException 业务异常
      */
+    @LogPersistence
     @PostMapping("/update")
     @SaCheckPermission("system:dictionary:update")
     public ApiResult<Boolean> update(@Valid @RequestBody SysDictionaryUpdateDTO param) throws BusinessException {
